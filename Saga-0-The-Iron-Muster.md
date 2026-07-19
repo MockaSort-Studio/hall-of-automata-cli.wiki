@@ -88,18 +88,15 @@ None. All scope is confirmed and assigned.
 
 ---
 
-## Traceability
+## Plan
 
-| OKR | Verification criteria covered |
-|---|---|
-| OKR 1 #175 (KR 1.3 #182, Item #238) | VC5 — slug derivation |
-| OKR 2 #176 (KR 2.6 #188, Item #239) | VC4 — agents.yml fetch · VC2 — token budget |
-| OKR 4 #178 (KR 4.3 #194, Item #240) | VC3 — project switch isolation |
-| OKR 6 #214 (KR 6.1–6.5) | VC1 — skill surface |
-| OKR 6 #214 (KR 6.6 #243, Item #246) | VC6 — hall-saga |
-| OKR 6 #214 (KR 6.7 #244, Item #247) | VC7 — hall-okr full chain |
-| OKR 6 #214 (KR 6.8 #245, Item #248) | VC8 — old-major-cli.md |
-| hall-of-automata #234 (infra) | VC9 — automaton_base |
+| OKR | KRs | Active item | Verification criteria |
+|---|---|---|---|
+| [OKR 1 — End-to-end execution](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/175) | [KR 1.3](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/182) | [#238](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/238) | VC5 — slug derivation |
+| [OKR 2 — CLI-authored stack](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/176) | [KR 2.6](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/188) | [#239](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/239) | VC4 — agents.yml fetch · VC2 — token budget |
+| [OKR 4 — Idempotent hall-open](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/178) | [KR 4.3](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/194) | [#240](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/240) | VC3 — project switch isolation |
+| [OKR 6 — Lean skill surface](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/214) | [KR 6.1–6.5](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/214) ✓ · [KR 6.6](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/243) · [KR 6.7](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/244) · [KR 6.8](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/245) | [#246](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/246) · [#247](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/247) · [#248](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/248) | VC1 — skill surface · VC6 — hall-saga · VC7 — hall-okr · VC8 — old-major-cli.md |
+| [infra — automaton_base](https://github.com/MockaSort-Studio/hall-of-automata/issues/234) | — | [#234](https://github.com/MockaSort-Studio/hall-of-automata/issues/234) | VC9 — automaton_base |
 
 ---
 
