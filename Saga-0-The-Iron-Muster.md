@@ -101,3 +101,7 @@ None. All scope is confirmed and assigned.
 ---
 
 _Filed 2026-07-20. Source issue: MockaSort-Studio/hall-of-automata-cli#249. Will be maintained here as work progresses._
+
+## See also
+
+- [[Saga-0-The-Iron-Muster/Bug-Fixes|Bug Fixes]]
