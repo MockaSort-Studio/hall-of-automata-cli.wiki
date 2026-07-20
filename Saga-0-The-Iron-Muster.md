@@ -90,13 +90,13 @@ None. All scope is confirmed and assigned.
 
 ## Plan
 
-| OKR | Active items | Verification criteria |
-|---|---|---|
-| [OKR 1 — End-to-end execution](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/175) | [#238](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/238) | VC5 — slug derivation |
-| [OKR 2 — CLI-authored stack](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/176) | [#239](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/239) | VC4 — agents.yml fetch · VC2 — token budget |
-| [OKR 4 — Idempotent hall-open](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/178) | [#240](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/240) | VC3 — project switch isolation |
-| [OKR 6 — Lean skill surface](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/214) | [#246](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/246) · [#247](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/247) · [#248](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/248) | VC1 — skill surface · VC6 — hall-saga · VC7 — hall-okr · VC8 — old-major-cli.md |
-| [infra — automaton_base](https://github.com/MockaSort-Studio/hall-of-automata/issues/234) | [#234](https://github.com/MockaSort-Studio/hall-of-automata/issues/234) | VC9 — automaton_base |
+| OKR | Verification criteria |
+|---|---|
+| [OKR 1 — End-to-end execution](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/175) | VC5 — slug derivation |
+| [OKR 2 — CLI-authored stack](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/176) | VC4 — agents.yml fetch · VC2 — token budget |
+| [OKR 4 — Idempotent hall-open](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/178) | VC3 — project switch isolation |
+| [OKR 6 — Lean skill surface](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/214) | VC1 — skill surface · VC6 — hall-saga · VC7 — hall-okr · VC8 — old-major-cli.md |
+| [infra — automaton_base](https://github.com/MockaSort-Studio/hall-of-automata/issues/234) | VC9 — automaton_base |
 
 ---
 
