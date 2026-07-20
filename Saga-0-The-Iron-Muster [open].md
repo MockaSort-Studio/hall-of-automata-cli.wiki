@@ -85,9 +85,9 @@ None. All scope is confirmed and assigned.
 |---|---|
 | [OKR 1 — End-to-end execution](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/175) | VC5 — slug derivation |
 | [OKR 2 — CLI-authored stack](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/176) | VC4 — agents.yml fetch · VC2 — token budget |
-| OKR 3 — Methodology consolidated | _Content absorbed into OKR 6; issue deleted_ |
+| [OKR 3 — Board integration reliable](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/177) | KR 3.1 — init-board API fixes · KR 3.2 — board write paths · KR 3.3 — OKR-writing skill |
 | [OKR 4 — Idempotent hall-open](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/178) | VC3 — project switch isolation |
-| OKR 5 — Consultations and planning artifacts | KR 5.2 — consultation artifact saving · _issue deleted_ |
+| [OKR 5 — Consultation router 2-tier](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/179) | KR 5.1 — 2-tier routing · KR 5.2 — artifact saving |
 | [OKR 6 — Lean skill surface](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/214) | VC1 — skill surface · VC6 — hall-saga · VC7 — hall-okr · VC8 — old-major-cli.md |
 | [infra — automaton_base](https://github.com/MockaSort-Studio/hall-of-automata/issues/234) | VC9 — automaton_base |
 
