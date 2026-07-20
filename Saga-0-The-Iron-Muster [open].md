@@ -1,4 +1,3 @@
-# Saga 0 — The Iron Muster [open]
 
 _Saga type: revision. Status: open. Filed: 2026-07-20._
 
