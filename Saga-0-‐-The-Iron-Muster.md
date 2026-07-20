@@ -1,5 +1,4 @@
 _Saga type: revision. Status: open. Filed: 2026-07-20._
-_Source issue: [#249](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/249)_
 
 ---
 
