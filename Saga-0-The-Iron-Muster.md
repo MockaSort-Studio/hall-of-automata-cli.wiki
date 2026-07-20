@@ -104,4 +104,4 @@ _Filed 2026-07-20. Source issue: MockaSort-Studio/hall-of-automata-cli#249. Will
 
 ## See also
 
-- [[Saga-0-The-Iron-Muster/Bug-Fixes|Bug Fixes]]
+- [[Saga-0-The-Iron-Muster-Bug-Fixes|Bug Fixes]]
