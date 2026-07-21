@@ -97,3 +97,8 @@ Saga filenames and status fields use ad-hoc labels (`active`, `draft`, `complete
 All existing saga pages and their filenames must be audited and migrated to the canonical tag set. The frontmatter `Status:` field and the filename suffix must match.
 
 Assign: Indiana Docs. Scope: all saga pages across hall-of-automata-cli, hall-of-automata, and a2t-mrv wikis.
+
+**[TODO] `hall-saga` skill has no template for Appendices**
+The Phase 5 saga template (`skills/hall-saga/SKILL.md`) defines Problem, Scope, Use cases, System design, Verification criteria, Open points, and Bug Fixes — but no Appendices section. When ad hoc infrastructure/housekeeping notes (e.g. a2t-mrv's dev-deployment appendix) need documenting inside a saga's Design Doc, there's no defined format to follow; first pass without one produced an unreadable prose block.
+
+Assign: Snowball. Scope: add an `### Appendices` subsection spec to the Phase 5 template in `skills/hall-saga/SKILL.md` — bold sub-label per entry, followed by a bulleted field breakdown (mirroring the density of Scope/System design), not free prose. Backfill the a2t-mrv Saga 0 Appendices entry as the reference example once the template lands.
