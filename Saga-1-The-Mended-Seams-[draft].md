@@ -13,4 +13,4 @@ _Saga type: bugfix. Repo: hall-of-automata-cli. Status: draft. Filed: 2026-07-22
 - **Hard, undeclared PyYAML dependency in the roster-index build.** [#264](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/264)
 - **`hall-projects` MCP server never configures in standalone mode.** [#265](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/265)
 - **`plugin.json` permission allowlist has a stale tool-name prefix.** [#266](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/266)
-- **Standalone mode is a fragile branch — under refinement.** [#267](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/267)
+- **Standalone mode is unnecessary — collapse repo resolution to cache-or-picker, remove local-checkout writes.** [#267](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/267)
