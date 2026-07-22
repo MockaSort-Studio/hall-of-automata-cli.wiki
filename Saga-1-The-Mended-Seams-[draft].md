@@ -1,6 +1,126 @@
-_Saga type: bugfix. Repo: hall-of-automata-cli. Status: draft. Filed: 2026-07-22._
+_Saga type: revision. Repo: hall-of-automata-cli. Status: draft. Filed: 2026-07-22._
 
-> **Draft notice:** This saga is a starting point, not a specification. The bug list below is provisional — subject to discussion and refinement before any KR filing or dispatch. Outcome is a patch version increment (v1.3.x), not a minor/major bump — no new capability, no scope beyond what's already broken.
+> **Draft notice:** This saga is a starting point, not a specification. Reclassified from bugfix/patch to revision on 2026-07-22 once the Design Doc below outgrew that framing. KRs are being derived from the Design Doc; nothing here is dispatched yet.
+
+---
+
+## Design Doc
+
+### Problem
+
+GitHub is the authoritative source for everything formalized about a project — OKR state, design decisions, issue/PR state, history. Everything Hall currently persists locally that replicates any of that (`context.md`, `board-context.md`, `plan.json`, a copied `old-major-cli.md`, pre-rendered specialist overlays, session-switch detectors) exists only because nothing forced the question of whether it needed to. Local storage should hold exactly two kinds of thing: tiny operational config (which org, which repo, automation level), and knowledge that's genuinely incomplete — brainstorming, in-progress reasoning, temporary invoker–Old Major context that hasn't landed on GitHub yet. The second category is Claude's memory, atomic per project, never a Hall-native file.
+
+Old Major never implements — it orchestrates via live GitHub reads. Methodology and registry data get read directly as part of `/hall:open`'s own instructions, same as every other skill fragment already gets read and applied in a session. Nothing needs to persist past the read, and no CLAUDE.md — not even a pointer — is worth maintaining for Old Major's own use.
+
+### Use cases
+
+| Actor | Action | Success criterion |
+|---|---|---|
+| Invoker | Cold `/hall:open`, first time ever | `<org>/<slug>/config.json` created; methodology and registry read directly, nothing written for them |
+| Invoker | Switches project mid-conversation | Old Major asks one-shot vs. switch; one-shot writes to the target project's atomic memory and continues; switch names the project, invoker runs `/clear`, work resumes reading `config.json` + that project's memory |
+| Old Major | Needs plan/dispatch state | Reads GitHub board/issue/PR directly, always |
+| Old Major | Consults a specialist persona inline | Renders that one specialist's overlay on demand; the other nine are never touched |
+
+### System design
+
+```mermaid
+flowchart TD
+    Plugin["Plugin (installed, on disk)\nold-major-cli.md — read directly, never copied"]
+    Hall["~/.hall/\nplugin-root\nagent-index.json + .sha"]
+    Org["~/.hall/&lt;org&gt;/\ninvoker.json"]
+    Proj["~/.hall/&lt;org&gt;/&lt;slug&gt;/\nconfig.json only"]
+    GH["GitHub — authoritative\nboard / issues / PRs / wiki"]
+    Mem["Claude memory\none atomic file per project"]
+
+    OldMajor -->|reads directly, each open| Plugin
+    OldMajor -->|reads, SHA-gated refresh| Hall
+    OldMajor -->|reads| Org
+    OldMajor -->|reads| Proj
+    OldMajor -->|live reads/writes, always authoritative| GH
+    OldMajor -->|reads when relevant, writes as things happen| Mem
+    Mem -.->|once formalized| GH
+```
+
+Registry refresh: fetch `agents.json` from `hall-of-automata`, compare against `agent-index.sha`, rebuild `agent-index.json` only on mismatch, discard the raw fetch.
+
+Project switch: Old Major recognizes a cross-project request → asks one-shot vs. switch → one-shot appends to the target project's atomic memory, current conversation continues untouched → switch: invoker runs `/clear`, names the project, Old Major reads `config.json` + that project's memory.
+
+### Verification criteria
+
+| # | Criterion | How to prove |
+|---|-----------|---------------|
+| 1 | A cold `/hall:open` in an environment with zero prior local state reaches a working session | Wipe `~/.hall/`, run it, confirm it resolves org/repo and proceeds normally |
+| 2 | A full dispatch → review → merge cycle completes using only live GitHub reads | Run one; confirm no `plan.json`-shaped file is created or read anywhere during it |
+| 3 | A project switch loads the new project cleanly with no leftover state from the old one | Open A, switch to B, confirm Old Major's operating state reflects only B |
+
+### Appendix
+
+**Folder structure — before**
+```
+~/.hall/
+├── .config.json
+├── invoker.json
+├── personas/               .agents-yml, .agents-yml-sha, .fetched_at,
+│                            automaton_base.md, roster-index.json
+├── methodology/             old-major-cli.md
+├── context/                 target-claude.md
+├── session/                 .repo-slug, .plugin-root, .current-sha,
+│                            .open_mode, .old-slug, CLAUDE-stack*.md,
+│                            roster-index.md, claude-agents/*.md
+├── cron-log.md
+└── projects/<slug>/
+    ├── config.json
+    ├── context.md, board-context.md
+    ├── board.json, board-meta.json
+    └── session/CLAUDE-stack-project.md
+    └── plans/<id>/plan.json, consultations/*.md
+```
+
+**Folder structure — after**
+```
+~/.hall/
+├── plugin-root
+├── agent-index.json
+├── agent-index.sha
+├── cron-log.md
+└── <org>/
+    ├── invoker.json
+    └── <slug>/
+        └── config.json
+
+~/.claude/projects/.../memory/
+└── project_<slug>....md      atomic memory, one per project — lives here,
+                               not under ~/.hall/ at all
+```
+
+**Configs**
+- **`<org>/invoker.json`** — `mode` (`invoker`|`local`), `verified_at`, `checks` (`hall_repo`, `team_member`), `local_mode`
+- **`<org>/<slug>/config.json`** — `automation_level` (0|1|2), `board_project_number`
+
+**`agent-index.json` schema** (renamed from `roster-index.json`, matching the upstream `agents.json` source)
+```json
+{
+  "<specialist-slug>": {
+    "display_name": "string",
+    "roles": ["string"],
+    "domains": ["string"],
+    "scope_summary": "string",
+    "model": "string"
+  }
+}
+```
+
+**Skill revision**
+- **`hall-open`** — prune: standalone-flow as a mode, all context/board synthesis, CLAUDE-stack assembly, session markers. change: cache-or-picker resolution, reads methodology + registry + config directly, checks memory.
+- **`hall-close`** — prune: legacy-import stripping, stack-file cleanup — nothing left to clean.
+- **`hall-dispatch`** — change: writes board fields + issue labels directly, no plan.json.
+- **`hall-reconcile`** — prune: entirely. Nothing to reconcile once nothing is cached.
+- **`hall-review`** — change: drop plan.json read/write, already mostly reads live.
+- **`hall-status`** — change: renders from a live board/issue query, not plan.json.
+- **`hall-decompose`** — change: writes decomposition straight to GitHub sub-issues, no local staging.
+- **`hall-prune`** — change: repurposed as a full clean of `~/.hall/` — ages out stale `<org>/<slug>/` directories (and their `config.json`) for projects no longer active.
+- **`hall-consultations`** — change: artifacts move to Claude memory, not `plans/<id>/consultations/`.
+- **`hall-route`** — change: specialist overlay rendering becomes on-demand, not pre-built.
 
 ---
 
