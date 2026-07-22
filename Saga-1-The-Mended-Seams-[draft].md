@@ -128,9 +128,8 @@ Project switch: Old Major recognizes a cross-project request → asks one-shot v
 
 - **`hall-saga` Phase 5 template doesn't encode diagram/plan/tag/appendix/bug-fixes discipline.** [#268](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/268)
 - **`CLAUDE_PLUGIN_ROOT` has no recovery path on a fresh install.** [#263](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/263)
-- **Hard, undeclared PyYAML dependency in the roster-index build.** [#264](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/264)
 - **`hall-projects` MCP server never configures in standalone mode.** [#265](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/265)
 - **`plugin.json` permission allowlist has a stale tool-name prefix.** [#266](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/266)
 - **Standalone mode is unnecessary — collapse repo resolution to cache-or-picker, remove local-checkout writes.** [#267](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/267)
-- **No skill provisions/manipulates the board to the standard convention (board-add, fields, milestone-per-saga).** [#278](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/278)
-- **`agents.yml` needs to become `agents.json` upstream — hall-of-automata counterpart of #264.** [hall-of-automata#237](https://github.com/MockaSort-Studio/hall-of-automata/issues/237)
+- **Board provisioning has no clear owner, no dependency-wiring discipline, and an incomplete ItemType field.** [#278](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/278)
+- **`agents.yml` needs to become `agents.json` upstream.** [hall-of-automata#237](https://github.com/MockaSort-Studio/hall-of-automata/issues/237)
