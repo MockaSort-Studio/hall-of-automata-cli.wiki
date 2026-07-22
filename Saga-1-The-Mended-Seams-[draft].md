@@ -1,7 +1,5 @@
 _Saga type: revision. Repo: hall-of-automata-cli. Status: draft. Filed: 2026-07-22._
 
-> **Draft notice:** This saga is a starting point, not a specification. Reclassified from bugfix/patch to revision on 2026-07-22 once the Design Doc below outgrew that framing. KRs are being derived from the Design Doc; nothing here is dispatched yet.
-
 ---
 
 ## Design Doc
