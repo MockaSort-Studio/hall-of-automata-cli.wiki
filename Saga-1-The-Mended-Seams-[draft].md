@@ -2,25 +2,6 @@ _Saga type: bugfix. Repo: hall-of-automata-cli. Status: draft. Filed: 2026-07-22
 
 > **Draft notice:** This saga is a starting point, not a specification. The bug list below is provisional — subject to discussion and refinement before any KR filing or dispatch. Outcome is a patch version increment (v1.3.x), not a minor/major bump — no new capability, no scope beyond what's already broken.
 
-> **Provenance:** occupies the Saga 1 slot vacated when the Pi-migration draft was renumbered to [Saga 2 — The Wandering Codex](<Saga-2-The-Wandering-Codex-%5Bdraft%5D>) on 2026-07-22. The four process/doc TODOs below were carried over from that page's Bug Fixes chapter; everything after them is new, found during a live debugging session the same day.
-
----
-
-## Design Doc
-
-### Problem Statement
-
-Hall's own operation has accumulated defects across two categories: process/documentation conventions drifting out of sync (diagram format, saga tag semantics, plan verbosity), and — found during a live `/hall:open` debugging session on 2026-07-22 — real runtime gaps in the standalone-mode session bootstrap that silently degrade functionality (missing board integration, fragile environment recovery, an undeclared hard dependency) without ever surfacing an error to the invoker.
-
-**Success horizon:** an invoker running `/hall:open` in standalone mode gets a fully-functional session on the first try — board integration included — without hand-workarounds, on a machine that has nothing pre-installed beyond `gh` and Claude Code itself.
-
-### Scope
-
-**In scope:** the eight bugs listed below — six confirmed by direct code inspection and/or live reproduction, two carried over as process/doc TODOs.
-**Out of scope:** anything requiring new capability or architectural change (that's Saga 2 territory); Pi migration is explicitly not touched here.
-**Dependencies:** none — these are independent, atomic fixes.
-**Risks:** none identified yet — pending the invoker's review pass.
-
 ---
 
 ## Bug Fixes
