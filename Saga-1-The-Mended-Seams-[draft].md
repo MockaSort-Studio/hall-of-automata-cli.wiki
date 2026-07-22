@@ -36,11 +36,8 @@ The Phase 5 saga template (`skills/hall-saga/SKILL.md`) defines Problem, Scope, 
 
 Assign: Snowball. Scope: add an `### Appendices` subsection spec to the Phase 5 template in `skills/hall-saga/SKILL.md` — bold sub-label per entry, followed by a bulleted field breakdown (mirroring the density of Scope/System design), not free prose. Backfill the a2t-mrv Saga 0 Appendices entry as the reference example once the template lands.
 
-### Found 2026-07-22 — live standalone-mode debugging session
-
 - **`CLAUDE_PLUGIN_ROOT` has no recovery path on a fresh install.** [#263](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/263)
 - **Hard, undeclared PyYAML dependency in the roster-index build.** [#264](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/264)
 - **`hall-projects` MCP server never configures in standalone mode.** [#265](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/265)
 - **`plugin.json` permission allowlist has a stale tool-name prefix.** [#266](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/266)
-
-**Pinned, not yet an issue:** standalone mode as a distinct code branch (vs. always resolving the target repo the same way, git-repo-ness only gating local file writes) — needs its own discussion before it's scoped.
+- **Standalone mode is a fragile branch — under refinement.** [#267](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/267)
