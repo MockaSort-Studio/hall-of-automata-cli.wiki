@@ -132,3 +132,4 @@ Project switch: Old Major recognizes a cross-project request → asks one-shot v
 - **`hall-projects` MCP server never configures in standalone mode.** [#265](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/265)
 - **`plugin.json` permission allowlist has a stale tool-name prefix.** [#266](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/266)
 - **Standalone mode is unnecessary — collapse repo resolution to cache-or-picker, remove local-checkout writes.** [#267](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/267)
+- **No skill adds filed issues to the project board — silent gap since `hall-projects` MCP broke.** [#278](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/278)
