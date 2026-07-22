@@ -133,3 +133,4 @@ Project switch: Old Major recognizes a cross-project request → asks one-shot v
 - **`plugin.json` permission allowlist has a stale tool-name prefix.** [#266](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/266)
 - **Standalone mode is unnecessary — collapse repo resolution to cache-or-picker, remove local-checkout writes.** [#267](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/267)
 - **No skill provisions/manipulates the board to the standard convention (board-add, fields, milestone-per-saga).** [#278](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/278)
+- **`agents.yml` needs to become `agents.json` upstream — hall-of-automata counterpart of #264.** [hall-of-automata#237](https://github.com/MockaSort-Studio/hall-of-automata/issues/237)
