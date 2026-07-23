@@ -15,7 +15,7 @@ Old Major never implements — it orchestrates via live GitHub reads. Methodolog
 | Actor | Action | Success criterion |
 |---|---|---|
 | Invoker | Cold `/hall:open`, first time ever | `<org>/<slug>/config.json` created; methodology and registry read directly, nothing written for them |
-| Invoker | Switches project mid-conversation | Old Major asks one-shot vs. switch; one-shot writes to the target project's atomic memory and continues; switch names the project, invoker runs `/clear`, work resumes reading `config.json` + that project's memory |
+| Invoker | Switches project mid-conversation | Old Major asks one-shot vs. switch; one-shot writes to the target project's atomic memory and continues; switch updates `target_repo`, re-reads `config.json` + that project's memory, and states an explicit re-anchor line — no manual invoker action, no `/clear` |
 | Old Major | Needs plan/dispatch state | Reads GitHub board/issue/PR directly, always |
 | Old Major | Consults a specialist persona inline | Renders that one specialist's overlay on demand; the other nine are never touched |
 
@@ -41,7 +41,9 @@ flowchart TD
 
 Registry refresh: fetch `agents.json` from `hall-of-automata`, compare against `agent-index.sha`, rebuild `agent-index.json` only on mismatch, discard the raw fetch.
 
-Project switch: Old Major recognizes a cross-project request → asks one-shot vs. switch → one-shot appends to the target project's atomic memory, current conversation continues untouched → switch: invoker runs `/clear`, names the project, Old Major reads `config.json` + that project's memory.
+Project switch: Old Major recognizes a cross-project request → asks one-shot vs. switch → one-shot appends to the target project's atomic memory, current conversation continues untouched → switch: Old Major updates `target_repo` in `~/.hall/.config.json`, re-reads `config.json` + that project's memory, and states an explicit re-anchor line (active project, board, last-verified state) so subsequent reasoning re-derives rather than recalls.
+
+No `/clear` requirement — Claude Code exposes no tool to self-clear or self-compact context, so a hard isolation guarantee was never actually enforceable by Old Major itself; it only ever depended on the invoker remembering to type it. Mechanical state (GitHub reads, `config.json`, memory) is always fresh regardless of context, since nothing is cached across the switch. The re-anchor statement is a discipline device against conversational conflation, not a hard isolation guarantee — and since every write action gates on a live read, conflation risk is bounded to advisory mistakes, never wrong writes.
 
 ### Verification criteria
 
@@ -49,7 +51,7 @@ Project switch: Old Major recognizes a cross-project request → asks one-shot v
 |---|-----------|---------------|
 | 1 | A cold `/hall:open` in an environment with zero prior local state reaches a working session | Wipe `~/.hall/`, run it, confirm it resolves org/repo and proceeds normally |
 | 2 | A full dispatch → review → merge cycle completes using only live GitHub reads | Run one; confirm no `plan.json`-shaped file is created or read anywhere during it |
-| 3 | A project switch loads the new project cleanly with no leftover state from the old one | Open A, switch to B, confirm Old Major's operating state reflects only B |
+| 3 | A project switch loads the new project's file/config state cleanly — no stale reads carried over | Open A, switch to B, confirm `config.json`, board state, and memory reads all reflect B; conversational context is not required to be cleared |
 
 ### Appendix
 
@@ -92,7 +94,7 @@ Project switch: Old Major recognizes a cross-project request → asks one-shot v
 ```
 
 **Configs**
-- **`<org>/invoker.json`** — `mode` (`invoker`|`local`), `verified_at`, `checks` (`hall_repo`, `team_member`), `local_mode`
+- **`<org>/invoker.json`** — `mode` (`invoker`), `verified_at`, `checks` (`hall_repo`, `team_member`). No fallback mode: Local Mode was pruned entirely (#282, in review) — verification failure now halts `/hall:open` rather than degrading to inline implementation.
 - **`<org>/<slug>/config.json`** — `automation_level` (0|1|2), `board_project_number`
 
 **`agent-index.json` schema** (renamed from `roster-index.json`, matching the upstream `agents.json` source)
