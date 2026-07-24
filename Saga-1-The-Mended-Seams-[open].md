@@ -15,7 +15,7 @@ Old Major never implements — it orchestrates via live GitHub reads. Methodolog
 | Actor | Action | Success criterion |
 |---|---|---|
 | Invoker | Cold `/hall:open`, first time ever | `<org>/<slug>/config.json` created; methodology and registry read directly, nothing written for them |
-| Invoker | Switches project mid-conversation | Old Major asks one-shot vs. switch; one-shot writes to the target project's atomic memory and continues; switch writes the new `org/slug` to `~/.hall/session/.repo-slug`, re-reads `config.json` + that project's memory, and states an explicit re-anchor line — no manual invoker action, no `/clear` |
+| Invoker | Switches project mid-conversation | Old Major asks one-shot vs. switch; one-shot writes to the target project's atomic memory and continues; switch writes the new `org/slug` to `~/.hall/.repo-slug`, re-reads `config.json` + that project's memory, and states an explicit re-anchor line — no manual invoker action, no `/clear` |
 | Old Major | Needs plan/dispatch state | Reads GitHub board/issue/PR directly, always |
 | Old Major | Consults a specialist persona inline | Renders that one specialist's overlay on demand; the other nine are never touched |
 
@@ -41,7 +41,7 @@ flowchart TD
 
 Registry refresh: fetch `agents.json` from `hall-of-automata`, compare against `agent-index.sha`, rebuild `agent-index.json` only on mismatch, discard the raw fetch.
 
-Project switch: Old Major recognizes a cross-project request → asks one-shot vs. switch → one-shot appends to the target project's atomic memory, current conversation continues untouched → switch: Old Major writes the new `org/slug` to `~/.hall/session/.repo-slug`, re-reads `config.json` + that project's memory, and states an explicit re-anchor line (active project, board, last-verified state) so subsequent reasoning re-derives rather than recalls.
+Project switch: Old Major recognizes a cross-project request → asks one-shot vs. switch → one-shot appends to the target project's atomic memory, current conversation continues untouched → switch: Old Major writes the new `org/slug` to `~/.hall/.repo-slug`, re-reads `config.json` + that project's memory, and states an explicit re-anchor line (active project, board, last-verified state) so subsequent reasoning re-derives rather than recalls.
 
 No `/clear` requirement — Claude Code exposes no tool to self-clear or self-compact context, so a hard isolation guarantee was never actually enforceable by Old Major itself; it only ever depended on the invoker remembering to type it. Mechanical state (GitHub reads, `config.json`, memory) is always fresh regardless of context, since nothing is cached across the switch. The re-anchor statement is a discipline device against conversational conflation, not a hard isolation guarantee — and since every write action gates on a live read, conflation risk is bounded to advisory mistakes, never wrong writes.
 
@@ -82,11 +82,10 @@ No `/clear` requirement — Claude Code exposes no tool to self-clear or self-co
 ├── plugin-root
 ├── agent-index.json
 ├── agent-index.sha
+├── .repo-slug                 single line "<org>/<slug>" — sole source of
+│                               truth for the active project, read fresh by
+│                               every skill; no git detection, no config cache
 ├── cron-log.md
-├── session/
-│   └── .repo-slug            single line "<org>/<slug>" — sole source of
-│                              truth for the active project, read fresh by
-│                              every skill; no git detection, no config cache
 └── <org>/
     ├── invoker.json
     └── <slug>/
@@ -97,10 +96,10 @@ No `/clear` requirement — Claude Code exposes no tool to self-clear or self-co
                                not under ~/.hall/ at all
 ```
 
-No `~/.hall/.config.json` anywhere — retired entirely (`#312`, `#323`, `#324`). Every skill that resolves the active project reads `session/.repo-slug` directly; nothing derives it from `git remote`/`gh repo view` (that's local-checkout detection, the exact thing cache-or-picker replaced) or from a separate cached-org file.
+No `~/.hall/.config.json` anywhere — retired entirely (`#312`, `#323`, `#324`). No `session/` directory either — flattened along with the rest of the invariant/project layer. Every skill that resolves the active project reads `~/.hall/.repo-slug` directly; nothing derives it from `git remote`/`gh repo view` (that's local-checkout detection, the exact thing cache-or-picker replaced) or from a separate cached-org file.
 
 **Configs**
-- **`session/.repo-slug`** — plain text, `<org>/<slug>`. Written once by the picker (`standalone-flow.md`) on a cold start or by a project switch; read fresh on every skill invocation. The only place `$ORG`/`$SLUG`/`$REPO` get derived from.
+- **`~/.hall/.repo-slug`** — plain text, `<org>/<slug>`. Written once by the picker (`standalone-flow.md`) on a cold start or by a project switch; read fresh on every skill invocation. The only place `$ORG`/`$SLUG`/`$REPO` get derived from.
 - **`<org>/invoker.json`** — `mode` (`invoker`), `verified_at`, `checks` (`hall_repo`, `team_member`). No fallback mode: Local Mode was pruned entirely (#282, in review) — verification failure now halts `/hall:open` rather than degrading to inline implementation.
 - **`<org>/<slug>/config.json`** — `automation_level` (0|1|2), `board_project_number`
 
