@@ -118,7 +118,7 @@ No `/clear` requirement — Claude Code exposes no tool to self-clear or self-co
 - **`hall-review`** — change: drop plan.json read/write, already mostly reads live.
 - **`hall-status`** — change: renders from a live board/issue query, not plan.json.
 - **`hall-decompose`** — change: writes decomposition straight to GitHub sub-issues, no local staging.
-- **`hall-prune`** — change: repurposed as a full clean of `~/.hall/` — ages out stale `<org>/<slug>/` directories (and their `config.json`) for projects no longer active.
+- **`hall-prune`** — change: repurposed as a full clean of `~/.hall/` and cleans claude memory for each project
 - **`hall-consultations`** — change: artifacts move to Claude memory, not `plans/<id>/consultations/`.
 - **`hall-route`** — change: specialist overlay rendering becomes on-demand, not pre-built.
 
