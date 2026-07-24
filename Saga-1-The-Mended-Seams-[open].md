@@ -116,7 +116,7 @@ No `/clear` requirement — Claude Code exposes no tool to self-clear or self-co
 - **`hall-dispatch`** — change: writes board fields + issue labels directly, no plan.json.
 - **`hall-reconcile`** — prune: entirely. Nothing to reconcile once nothing is cached.
 - **`hall-review`** — change: drop plan.json read/write, already mostly reads live.
-- **`hall-status`** — change: renders from a live board/issue query + label/PR scan, not plan.json. Status mapping uses issue labels; REVIEWING detection uses open PR close-reference scan — same logic as `hall-reconcile`. `--format md` removed (printed cached plan.md). `--format mermaid` renders from live data; dependency edges omitted (that structure only existed in plan.json). [#295](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/295), [#324](https://github.com/MockaSort-Studio/hall-of-automata-cli/pull/324)
+- **`hall-status`** — change: renders from a live board/issue query + label/PR scan, not plan.json. Status mapping uses issue labels; 
 - **`hall-decompose`** — change: writes decomposition straight to GitHub sub-issues, no local staging.
 - **`hall-prune`** — change: repurposed as a full clean of `~/.hall/` and cleans claude memory for each project
 - **`hall-consultations`** — change: artifacts move to Claude memory, not `plans/<id>/consultations/`.
