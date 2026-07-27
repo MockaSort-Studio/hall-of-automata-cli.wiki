@@ -101,7 +101,7 @@ No `~/.hall/.config.json` anywhere — retired entirely (`#312`, `#323`, `#324`)
 **Configs**
 - **`~/.hall/.repo-slug`** — plain text, `<org>/<slug>`. Written once by the picker (`standalone-flow.md`) on a cold start or by a project switch; read fresh on every skill invocation. The only place `$ORG`/`$SLUG`/`$REPO` get derived from.
 - **`<org>/invoker.json`** — `mode` (`invoker`), `verified_at`, `checks` (`hall_repo`, `team_member`). No fallback mode: Local Mode was pruned entirely (#282, in review) — verification failure now halts `/hall:open` rather than degrading to inline implementation.
-- **`<org>/<slug>/config.json`** — `automation_level` (0|1|2), `board_project_number`
+- **`<org>/<slug>/config.json`** — `automation_level` (0|1|2)
 
 **`agent-index.json` schema** (renamed from `roster-index.json`, matching the upstream `agents.json` source)
 ```json
