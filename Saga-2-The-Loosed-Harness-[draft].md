@@ -4,6 +4,8 @@ _Saga type: infrastructure migration. Repo: hall-of-automata-cli. Status: draft.
 
 > **Renumbered:** filed as Saga 1; renumbered to Saga 2 on 2026-07-22 to make room for Saga 1 — The Mended Seams, a bugfix cycle addressing issues found in Hall's own operation. Content and scope unchanged by the renumbering. Its Bug Fixes chapter (Mermaid/tag-semantics/Plan-verbosity/Appendices-template TODOs) moved to the new Saga 1 alongside the fresh findings.
 
+> **Retitled:** "The Wandering Codex" renamed to "The Loosed Harness" on 2026-07-28 — this saga now represents hall-of-automata-cli v2.0.0. Content and scope unchanged by the retitling.
+
 ---
 
 ## Design Doc
