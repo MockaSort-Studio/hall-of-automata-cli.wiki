@@ -6,13 +6,13 @@ _Saga type: infrastructure migration. Repo: hall-of-automata-cli. Status: draft.
 
 ### Problem Statement
 
-Hall of Automata CLI is a Claude Code plugin. The invoker opens a session, Hall mounts via @-import chains, and every skill invocation runs inside the Claude Code runtime. This architecture has three hard constraints.
+Hall of Automata CLI is a Claude Code plugin. The invoker opens a session, Old Major persona mounts as a general methodology, and every skill invocation runs inside the Claude Code runtime. This architecture has three hard constraints.
 
 First, model lock-in. Claude Code is Anthropic-only. An invoker who prefers GPT-4o, Gemini, or a locally-hosted model cannot use it — the harness decides the model, not the invoker or the dispatch system. As A2T and other Hall users grow, this becomes a sourcing and cost constraint with no workaround inside the current architecture.
 
-Second, a closed extension surface. Hall's entire plugin capability — hooks, session stack, tool access, skill loading — is bounded by what Anthropic exposes through the Claude Code plugin API. When Hall needs a primitive that isn't there, the only option is to wait. There is no fork path.
+Second, a closed extension surface. Hall's entire plugin capability — hooks, session stack, tool access, skill loading — is bounded by what Anthropic exposes through the Claude Code plugin API.
 
-Third, conversation dilution — a known Hall limitation, not specific to this repo. As a session runs longer, `old-major-cli.md`'s instructions compete with an ever-growing pile of conversation and tool output for salience; behavior that holds at turn 5 can drift by turn 50. The current @-import chain loads the full persona and all methodology unconditionally at mount, then never reinforces it — everything after that is dilution, not addition. Any redesign of the session stack needs to treat this as a design constraint, not an incidental side effect of the harness swap.
+Third, conversation dilution — a known Hall limitation, not specific to this repo. As a session runs longer, `old-major-cli.md`'s instructions compete with an ever-growing pile of conversation and tool output for salience; behaviour that holds at turn 5 can drift by turn 50. Currently it loads the full persona carrying methodology, long running conversation dilute the methodology (already stacking on claude system prompts) and the LLM may end up `interpreting` it leading to dirty outputs.
 
 ### Solution
 
