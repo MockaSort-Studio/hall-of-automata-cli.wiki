@@ -14,7 +14,17 @@ Second, a closed extension surface. Hall's entire plugin capability — hooks, s
 
 Third, conversation dilution — a known Hall limitation, not specific to this repo. As a session runs longer, `old-major-cli.md`'s instructions compete with an ever-growing pile of conversation and tool output for salience; behavior that holds at turn 5 can drift by turn 50. The current @-import chain loads the full persona and all methodology unconditionally at mount, then never reinforces it — everything after that is dilution, not addition. Any redesign of the session stack needs to treat this as a design constraint, not an incidental side effect of the harness swap.
 
-Pi (pi.dev) is an open-source, MIT-licensed agent harness that addresses both. It supports 15+ providers with mid-session model switching. Its extension API is TypeScript-native, richer than Claude Code's hook system, and the harness itself is forkable. The skill format (`SKILL.md` + YAML frontmatter with `name`, `description`, `compatibility`) is close enough to Hall's current format that migration at the skill layer is a frontmatter audit, not a rewrite. Invocation syntax (`/skill:name`) is identical.
+### Solution
+
+Pi (pi.dev), an open-source, MIT-licensed agent harness, addresses each constraint directly. Claims below are verified against Pi's own docs, not asserted.
+
+**Model lock-in — resolved by harness choice.** Pi is model-agnostic: 15+ providers, mid-session switching. No feature-level design needed. Specialist-side model choice (what `agents.json` dispatches to in `hall-of-automata`, run via GitHub Actions) is out of this saga's scope — that's `hall-infra` territory.
+
+**Closed extension surface.** Pi ships no built-in permission model — `tool_call` events are blockable and mutable (`return { block: true, reason }`), giving extension code full authority over what executes. Workflow rules that are prose today (OKR gate, hierarchy invariants, scope guardianship) become code: a `tool_call` gate blocking dispatch unless a decomposition step already ran, enforced structurally instead of left to LLM attention. Trade-off: the confirm-before-destructive-action behavior Old Major relies on today has no harness backstop in Pi — it must be built as an explicit gate extension, not assumed to persist. Custom tools (`pi.registerTool`) let the LLM call named tools directly, registrable at runtime. `SKILL.md` format is the same Agent Skills standard Claude Code uses — Pi can load skills straight from `~/.claude/skills` — so skill files need no rewrite. `createAgentSession()` is a real SDK factory for sub-agent/consultation flows.
+
+**Conversation dilution.** Pi's baseline system prompt is sub-1K tokens vs Claude Code's ~10–20K — a ~10–20× reduction. More importantly: extension code (the `execute()` body doing the actual enforcement) never enters the LLM's context — only the tool's `name`/`description`/schema do. Workflow rules moved to extensions per the point above aren't just enforced better, they cost zero incremental context tokens — structurally immune to dilution, not merely more resistant to it. Progressive ("lazy") skill loading keeps only descriptions resident every turn; full instructions load on invocation.
+
+Sources: [Pi Extensions docs](https://pi.dev/docs/latest/extensions), [Pi Skills docs](https://pi.dev/docs/latest/skills), [Tensorlake — efficient system prompting](https://www.tensorlake.ai/blog/pi-coding-agent-efficient-system-prompting), [Mario Zechner — building Pi](https://mariozechner.at/posts/2025-11-30-pi-coding-agent/), [c-daniele — harness comparison](https://c-daniele.github.io/en/posts/2026-05-18-coding-harness-comparison/)
 
 ### Product Definition
 
