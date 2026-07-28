@@ -1,13 +1,5 @@
 _Saga type: infrastructure migration. Repo: hall-of-automata-cli. Status: draft. Filed: 2026-07-20._
 
-> **Draft notice:** This saga is a starting point, not a specification. Scope, verification criteria, and the plan table are provisional — all subject to revision as the feasibility scoping issue concludes. Do not dispatch KR items until the feasibility gate clears.
-
-> **Renumbered:** filed as Saga 1; renumbered to Saga 2 on 2026-07-22 to make room for Saga 1 — The Mended Seams, a bugfix cycle addressing issues found in Hall's own operation. Content and scope unchanged by the renumbering. Its Bug Fixes chapter (Mermaid/tag-semantics/Plan-verbosity/Appendices-template TODOs) moved to the new Saga 1 alongside the fresh findings.
-
-> **Retitled:** "The Wandering Codex" renamed to "The Loosed Harness" on 2026-07-28 — this saga now represents hall-of-automata-cli v2.0.0. Content and scope unchanged by the retitling.
-
-> **Redefined:** on 2026-07-28 the planning approach shifted from harness-layer-first ("what does Pi need") to product-first ("what does Hall CLI actually do, then how does each piece port"). Product Definition and Feature Mapping below are the current state of that work. Scope, System Design, and Verification Criteria are pre-redefinition content — kept for reference, superseded pending the feature-first rebuild.
-
 ---
 
 ## Design Doc
@@ -23,8 +15,6 @@ Second, a closed extension surface. Hall's entire plugin capability — hooks, s
 Third, conversation dilution — a known Hall limitation, not specific to this repo. As a session runs longer, `old-major-cli.md`'s instructions compete with an ever-growing pile of conversation and tool output for salience; behavior that holds at turn 5 can drift by turn 50. The current @-import chain loads the full persona and all methodology unconditionally at mount, then never reinforces it — everything after that is dilution, not addition. Any redesign of the session stack needs to treat this as a design constraint, not an incidental side effect of the harness swap.
 
 Pi (pi.dev) is an open-source, MIT-licensed agent harness that addresses both. It supports 15+ providers with mid-session model switching. Its extension API is TypeScript-native, richer than Claude Code's hook system, and the harness itself is forkable. The skill format (`SKILL.md` + YAML frontmatter with `name`, `description`, `compatibility`) is close enough to Hall's current format that migration at the skill layer is a frontmatter audit, not a rewrite. Invocation syntax (`/skill:name`) is identical.
-
-_Note: the Pi-specific claims above (`before_agent_start`, `createAgentSession`, SKILL.md compatibility) are asserted from initial research, not yet verified against Pi's actual docs. Flagged, not yet resolved._
 
 ### Product Definition
 
@@ -77,65 +67,8 @@ Pinned mid-brainstorm, not yet resolved:
 - **Prose-only behaviors.** Rows #8, #10, #11 have no skill file — they're behavior baked directly into `old-major-cli.md` prose, expected to just happen mid-conversation rather than being invoked. A skill is a discrete, loadable unit; a prose-only behavior depends on the full persona doc being in context when it matters. Decide whether v2.0.0 keeps that split or promotes these into explicit, triggered behaviors.
 - **Sub-agent context injection.** If dispatched specialists and consultation sub-agents get seeded with live ground truth (per row #7) instead of a paraphrased summary in the issue body, that's a behavior change beyond a straight port — worth scoping as its own decision, not an incidental side effect of the Pi move.
 
-### Scope
-
-_(Pre-redefinition — see Redefined notice above. Kept for reference, not settled.)_
-
-**In scope**
-- Session extension: replace the Claude Code plugin entry point with a Pi session extension; `before_agent_start` injects Old Major persona without manual `/hall:open`
-- Session stack migration: `CLAUDE.md` → `AGENTS.md`; @-import chain → `before_agent_start` returning modified `systemPrompt`
-- Skills migration: SKILL.md frontmatter audit and port to Pi's `name`/`description`/`compatibility` schema; invocation syntax unchanged
-- Progressive skill loading: only skill name + description at session start; full SKILL.md loaded on demand — native to Pi, net token efficiency gain over current @-import chain
-- Sub-agent invocation: consultation flows (`hall:consult`) rewritten using Pi SDK `createAgentSession`
-- Board context injection: `format-board-context.py` output fed into `before_agent_start` rather than @-imported
-- Backward compatibility plan for existing Hall invokers during transition period
-
-**Out of scope**
-- GitHub MCP → Pi TypeScript extension (hall-infra Saga 1 — The Planar Shift)
-- Changes to hall-of-automata dispatch CI (GitHub Actions layer stays)
-- Multi-model specialist dispatch (hall-infra Saga 1)
-
-### System Design
-
-_(Pre-redefinition — see Redefined notice above. This layer-first framing is superseded by the feature-first approach; rebuild from Feature Mapping once rows are refined.)_
-
-**Migration layers, ordered by cost:**
-
-```mermaid
-flowchart TD
-    L1["Layer 1 — Skills (low cost)\nSKILL.md frontmatter audit\nInvocation syntax unchanged\nOwner: Snowball"]
-    L2["Layer 2 — Session stack (medium cost)\nCLAUDE.md → AGENTS.md\n@-imports → before_agent_start\nProgressive skill loading\nOwner: Snowball"]
-    L3["Layer 3 — Consultation sub-agents (medium cost)\nhall:consult → createAgentSession\nOwner: Snowball + Tomashco"]
-    L1 --> L2 --> L3
-```
-
-**Token efficiency note:** Pi's progressive skill disclosure loads only name + description at session start; full SKILL.md is fetched on demand. This is a net reduction versus the current @-import chain, which loads all methodology files unconditionally. The gain is architectural, not automatic — it depends on not replicating the full @-import stack into `before_agent_start`.
-
-### Verification Criteria
-
-_(Pre-redefinition — see Redefined notice above. Provisional.)_
-
-| # | Criterion |
-|---|---|
-| VC1 | Old Major CLI persona active on first turn of a fresh Pi session without manual `/hall:open` |
-| VC2 | All existing Hall skills invoke correctly under Pi; acceptance criteria unchanged |
-| VC3 | Baseline session context ≤ current Claude Code baseline at session open |
-| VC4 | `hall:consult` produces a consultation artifact via Pi `createAgentSession` |
-| VC5 | Existing Hall invokers can migrate without losing plan state or board integration |
-
-### Open Points
-
-- **Feasibility gate (blocking):** GitHub extension build must be scoped and costed in hall-infra Saga 1 before any KR filing here. The CLI layer cannot be migrated until the GitHub tooling layer is ready.
-- **Pi maturity:** Extension API stability and breaking-change policy need assessment.
-- **Background bash replacement:** Session setup scripts (`setup.py`, `format-board-context.py`) run as shell subprocesses. Pi has no native background bash — extension-based subprocess execution needs a proof-of-concept.
-- **Dual-harness period:** Hall invokers cannot take a hard cutover. A phased migration must be designed before any dispatch.
-
-### Plan
-
-_(Not yet populated — awaiting hall-infra Saga 1 feasibility gate)_
-
 ---
 
 ## Bug Fixes
 
-_Moved to [Saga 1 — The Mended Seams](<Saga-1-The-Mended-Seams-%5Bdraft%5D>) on 2026-07-22._
+_No bug fixes logged yet._
