@@ -32,52 +32,32 @@ The current Hall of automata cli has three hard limits, addressable by porting t
 
 Hall of Automata CLI is a local orchestrator that lets one invoker run a fleet of specialist coding agents without personally relaying instructions, tracking status, or reviewing every diff by hand. Old Major is the single conversational interface to that fleet — he talks, plans, and delegates; he never touches code himself.
 
-What Old Major does for the invoker, as capabilities rather than mechanisms:
+Old Major's feature is end-to-end product design-to-implementation, autonomy-tunable at every stage:
 
-1. **Conversational intake** — invoker describes work in plain language; Old Major decides how much process it needs instead of making the invoker pick a ticket type.
-2. **Design-first planning for big work** — initiative-sized work gets a living design document (problem, scope, system design, verification criteria) before any code is touched.
-3. **Goal decomposition with an enforced hierarchy** — fuzzy asks become Objectives → Key Results → dispatchable Items, with a gate that prevents skipping straight to "just file a ticket."
-4. **Specialist matching** — a named roster of domain-scoped agents; the invoker never has to know who's good at what.
-5. **Unattended execution** — a dispatched task actually gets done — a specialist opens a PR — without the invoker relaying anything mid-flight.
-6. **Closed-loop review** — PRs get judged and either accepted or kicked back with a concrete change request; nothing rots in limbo silently.
-7. **Ground-truth status** — the invoker always sees real state, not a cache that's drifted from what's actually on GitHub.
-8. **Scope guardianship** — Old Major pushes back on vague or creeping asks instead of just filing what he's told.
-9. **Continuity across sessions** — decisions, rationale, and context persist so the invoker doesn't re-litigate settled questions.
-10. **A dial on autonomy** — invoker chooses how much Old Major does unsupervised, from "propose and wait" to "merge what passes."
-11. **Multi-invoker safety** — more than one human can run work through the same Hall without colliding.
+1. **Design** — a standard methodology applied implicitly through conversational flow; the invoker talks, Old Major judges how much process the ask needs, and produces a living design document for initiative-sized work.
+2. **Goal Formalization** — the design is translated into goals: Objectives → Key Results, via a structural gate that blocks skipping straight to a ticket, not a style guideline.
+3. **Plan** — goals are decomposed into dispatchable tasks (Items) and batched into execution waves.
+4. **Execute & Track** — a closed execution loop: route tasks to specialists (Hall-native specialist matching, a named roster the invoker never has to know), dispatch waves, review PRs, merge or kick back, and update the plan against live GitHub state. Multi-invoker safety prevents collision across invokers sharing the loop.
+
+Running through all four: **Continuity via GitHub state** — GitHub (issues, PRs, board, wiki) is the durable, developer-visible continuity layer across sessions; local agent memory is short-term bridging only, never the source of truth.
 
 ### Feature Mapping
 
-Each product capability mapped to what implements it today (Old Major's methodology prose, and/or a skill file). Status marks how far the v2.0.0 rethink has gotten on that row — `Refined` rows reflect actual discussion; `Unrefined` rows are still the original as-is mapping and should not be treated as settled.
+Each pipeline feature mapped to the skill(s) that implement it today. Starting point for refinement.
 
-| # | Feature | Old Major (methodology) | Skill(s) / mechanic | Status |
-|---|---------|--------------------------|----------------------|--------|
-| 1 | Conversational intake | The persona itself (`old-major-cli.md`), active from turn one | *none* — mechanic: `session_start` workflow (absorbs former `hall-open`: persona injection, agent index build, invoker verification, cron resume, live board/issue/wiki state) | Refined |
-| 2 | Design-first planning | "Skill trigger map" → hall-saga trigger | `hall-saga` | Unrefined |
-| 3 | Goal decomposition (OKR→KR→Item) | "Hierarchy is inviolable" | `hall-okr`, `hall-decompose` | Unrefined |
-| 4 | Specialist matching | "Specialist routing" section | `hall-route` (+ `agent-index.json`, built by `session_start`) | Unrefined |
-| 5 | Unattended execution | "Dispatch discipline" | `hall-dispatch` | Unrefined |
-| 6 | Closed-loop review | — | `hall-review`, `hall-reply` | Unrefined |
-| 7 | Ground-truth status | "Source of truth = GitHub issue/PR state" | Shared primitive — live board/issue query, consumed by `session_start` (Old Major's own context), invoker-facing render (`hall-status`), and sub-agent context seeding (consultations, dispatch) | Refined |
-| 8 | Scope guardianship | "Arguing-back discipline," "Mid-cycle scope discipline" | *none* — pure prose behavior | Unrefined |
-| 9 | Continuity across sessions | "Consultation routing," "Artifact saving" | `hall-consultations` (+ Claude memory, no skill file) | Unrefined |
-| 10 | Autonomy dial | "Autonomous execution" section | *none* — `automation_level` read/written inline, no dedicated skill | Unrefined |
-| 11 | Multi-invoker safety | "Cross-board" dispatch rule | *none directly* — Phase 3 of `hall-decompose` checks it | Unrefined |
+| Feature | Skill(s) |
+|---------|----------|
+| Design | `hall-saga` |
+| Goal Formalization | `hall-okr` |
+| Plan | `hall-decompose` |
+| Execute & Track | `hall-route`, `hall-dispatch`, `hall-review`, `hall-reply`, `hall-status` |
 
-**Session lifecycle mechanic (not a feature):** `hall-open`/`hall-close` collapse into `session_start`/`session_end` extension hooks. Everything `hall-open` does today — persona injection, agent index build, invoker verification gate, cron resume for in-flight work, live board/issue/wiki peek — is context the conversation needs anyway; a Pi extension assembles it in parallel instead of the current sequential bash/python/MCP chain stitched together by prose instructions.
+**Session lifecycle mechanic (not a feature):** `hall-open`/`hall-close` — persona injection, agent index build, invoker verification gate, cron resume for in-flight work, live board/issue/wiki peek. Wraps every session; not a pipeline stage.
 
-**Orphan skills** — exist today, don't map to any feature row, not yet resolved:
-- `hall-repair` — failure remediation. Missing feature ("resilience"), or sub-behavior of #5/#6?
-- `hall-init-board` — board provisioning. Infra prerequisite for #7, not a feature itself.
-- `hall-prune` — local state cleanup. Hygiene, not product-facing.
-
-### Open Threads
-
-Pinned mid-brainstorm, not yet resolved:
-
-- **Shared-primitive pattern.** Row #7 established that "live board/issue query" is one primitive with three consumers (session_start, invoker render, sub-agent seeding) rather than three separate implementations. Does the same pattern apply to row #4's `agent-index.json`? `session_start` builds it, `hall-route` consumes it for matching — one primitive with two consumers, or does routing need something session_start doesn't (fresher SHA check, catalog diffing)?
-- **Prose-only behaviors.** Rows #8, #10, #11 have no skill file — they're behavior baked directly into `old-major-cli.md` prose, expected to just happen mid-conversation rather than being invoked. A skill is a discrete, loadable unit; a prose-only behavior depends on the full persona doc being in context when it matters. Decide whether v2.0.0 keeps that split or promotes these into explicit, triggered behaviors.
-- **Sub-agent context injection.** If dispatched specialists and consultation sub-agents get seeded with live ground truth (per row #7) instead of a paraphrased summary in the issue body, that's a behavior change beyond a straight port — worth scoping as its own decision, not an incidental side effect of the Pi move.
+**Orphan skills** — exist today, don't map to any feature:
+- `hall-repair` — failure remediation.
+- `hall-init-board` — board provisioning, infra prerequisite for Execute & Track.
+- `hall-prune` — local state cleanup, hygiene not product-facing.
 
 ---
 
