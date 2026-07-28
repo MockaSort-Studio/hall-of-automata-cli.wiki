@@ -25,7 +25,8 @@ The current Hall of automata cli has three hard limits, addressable by porting t
 **Conversation dilution** — a known Hall limitation, not specific to this repo. As a session runs longer, `old-major-cli.md`'s instructions compete with an ever-growing pile of conversation and tool output for salience; behaviour that holds at turn 5 can drift by turn 50. Currently it loads the full persona carrying methodology, long running conversation dilute the methodology (already stacking on claude system prompts) and the LLM may end up `interpreting` it leading to dirty outputs.
 - Pi features ~10–20× tokens reduction for system prompting
 - Pi's extension code never enters the LLM's context
-- Pi's extensions cost zero incremental context <br>• Progressive skill loading — full instructions load on invocation
+- Pi's extensions cost zero incremental context
+- Pi Progressively loads skills — full instructions loaded only on invocation
 
 ### Product Definition
 
