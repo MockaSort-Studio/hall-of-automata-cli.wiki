@@ -4,19 +4,28 @@ _Saga type: infrastructure migration. Repo: hall-of-automata-cli. Status: draft.
 
 ## Design Doc
 
+### Background
+
+Hall of Automata CLI is a Claude Code plugin. The invoker opens a session, Old Major persona mounts as a general methodology, and every skill invocation runs inside the Claude Code runtime. 
+
+Pi (pi.dev) is an open-source harness, MIT-licensed, TypeScript-native extension API, forkable, with native support for 15+ model providers and mid-session switching.
+
 ### Problem Statement
 
-Hall of Automata CLI is a Claude Code plugin. The invoker opens a session, Old Major persona mounts as a general methodology, and every skill invocation runs inside the Claude Code runtime. This architecture has three hard constraints.
+The current Hall of automata cli has three hard limits, addressable by porting the plugin to Pi.
 
-Pi (pi.dev) is the harness evaluated to replace Claude Code: open-source, MIT-licensed, TypeScript-native extension API, forkable, with native support for 15+ model providers and mid-session switching. Claims in the table below are verified against Pi's own docs, not asserted.
+**Model lock-in.** Claude Code is Anthropic-only. An invoker who prefers GPT-4o, Gemini, or a locally-hosted model cannot use it — the harness decides the model, not the invoker or the dispatch system. As A2T and other Hall users grow, this becomes a sourcing and cost constraint with no workaround inside the current architecture.
+- Pi is model-agnostic: 15+ providers
+ 
+**Closed extension surface.** Hall's entire plugin capability — hooks, session stack, tool access, skill loading — is bounded by what Anthropic exposes through the Claude Code plugin API. 
+- Pi has no built-in permission model
+- Pi offers a wider span of hooks
+- Pi's extensions areCustomisable tools registered at runtime
 
-| # | Problem | How Pi addresses it |
-|---|---------|----------------------|
-| 1 | **Model lock-in.** Claude Code is Anthropic-only. An invoker who prefers GPT-4o, Gemini, or a locally-hosted model cannot use it — the harness decides the model, not the invoker or the dispatch system. As A2T and other Hall users grow, this becomes a sourcing and cost constraint with no workaround inside the current architecture. | • Model-agnostic: 15+ providers, mid-session switching<br>• Resolved by harness choice — no feature-level design needed<br>• Specialist-side model choice (`agents.json` in `hall-of-automata`, run via GitHub Actions) is out of this saga's scope — `hall-infra` territory |
-| 2 | **Closed extension surface.** Hall's entire plugin capability — hooks, session stack, tool access, skill loading — is bounded by what Anthropic exposes through the Claude Code plugin API. | • No built-in permission model — `tool_call` events are blockable/mutable (`return { block: true, reason }`), giving extension code full authority over what executes<br>• Workflow rules that are prose today (OKR gate, hierarchy invariants, scope guardianship) become code: a `tool_call` gate blocking dispatch unless a decomposition step already ran<br>• Trade-off: confirm-before-destructive-action has no harness backstop in Pi — must be built as an explicit gate extension<br>• Custom tools (`pi.registerTool`) — LLM calls named tools directly, registrable at runtime<br>• `SKILL.md` format is the same Agent Skills standard Claude Code uses — Pi can load skills straight from `~/.claude/skills`, no rewrite needed<br>• `createAgentSession()` — real SDK factory for sub-agent/consultation flows |
-| 3 | **Conversation dilution** — a known Hall limitation, not specific to this repo. As a session runs longer, `old-major-cli.md`'s instructions compete with an ever-growing pile of conversation and tool output for salience; behaviour that holds at turn 5 can drift by turn 50. Currently it loads the full persona carrying methodology, long running conversation dilute the methodology (already stacking on claude system prompts) and the LLM may end up `interpreting` it leading to dirty outputs. | • Baseline system prompt sub-1K tokens vs Claude Code's ~10–20K — a ~10–20× reduction<br>• Extension code (`execute()` body) never enters the LLM's context — only `name`/`description`/schema do<br>• Workflow rules moved to extensions cost zero incremental context tokens — structurally immune to dilution, not merely more resistant<br>• Progressive ("lazy") skill loading — only descriptions resident every turn; full instructions load on invocation |
-
-Sources: [Pi Extensions docs](https://pi.dev/docs/latest/extensions), [Pi Skills docs](https://pi.dev/docs/latest/skills), [Tensorlake — efficient system prompting](https://www.tensorlake.ai/blog/pi-coding-agent-efficient-system-prompting), [Mario Zechner — building Pi](https://mariozechner.at/posts/2025-11-30-pi-coding-agent/), [c-daniele — harness comparison](https://c-daniele.github.io/en/posts/2026-05-18-coding-harness-comparison/)
+**Conversation dilution** — a known Hall limitation, not specific to this repo. As a session runs longer, `old-major-cli.md`'s instructions compete with an ever-growing pile of conversation and tool output for salience; behaviour that holds at turn 5 can drift by turn 50. Currently it loads the full persona carrying methodology, long running conversation dilute the methodology (already stacking on claude system prompts) and the LLM may end up `interpreting` it leading to dirty outputs.
+- Pi features ~10–20× tokens reduction for system prompting
+- Pi's extension code never enters the LLM's context
+- Pi's extensions cost zero incremental context <br>• Progressive skill loading — full instructions load on invocation
 
 ### Product Definition
 
