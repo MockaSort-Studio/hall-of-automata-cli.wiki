@@ -52,12 +52,7 @@ Each pipeline feature mapped to the skill(s) that implement it today. Starting p
 | Plan | `hall-decompose` |
 | Execute & Track | `hall-route`, `hall-dispatch`, `hall-review`, `hall-reply`, `hall-status` |
 
-**Session lifecycle mechanic (not a feature):** `hall-open`/`hall-close` — persona injection, agent index build, invoker verification gate, cron resume for in-flight work, live board/issue/wiki peek. Wraps every session; not a pipeline stage.
-
-**Orphan skills** — exist today, don't map to any feature:
-- `hall-repair` — failure remediation.
-- `hall-init-board` — board provisioning, infra prerequisite for Execute & Track.
-- `hall-prune` — local state cleanup, hygiene not product-facing.
+**Session/local-state lifecycle mechanic (not a feature):** `hall-open`/`hall-close` — persona injection, agent index build, invoker verification gate, cron resume for in-flight work, live board/issue/wiki peek. `hall-prune` bookends it — cleans the local state `hall-open` provisions. Wraps every session; not a pipeline stage.
 
 ---
 
