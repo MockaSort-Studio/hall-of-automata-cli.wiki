@@ -85,42 +85,30 @@ Plan file (Execute & Track's output instead of dispatching), JSON:
 
 **Final assessment** — after all features run, an assessment agent reviews each feature's execution (transcripts, the plan file, pass/fail results, metrics) and writes a report. All qualitative judgment lives here: deliverable quality, routing/wave soundness in the plan file, persona adherence, threshold/routing-discretion scenarios (OKR gate over/under-triggering), negative/forbidden-action scenarios. Each dimension gets its own numeric score, a descriptive justification, and an explanation of how the score was derived — dimensions are never blended into one composite. Integrity rules: the assessment model must differ from and be at least as capable as the model under test, calibrated against hand-labeled examples before trusted. No cross-harness chain-of-thought grading.
 
-**Test cadence:** full suite runs at release time only — 3 runs per task, median + spread. Normal/routine testing is static + a single Harbor-driven pass (state-model check + metrics + assessment, no repeats).
+**Test cadence:** full suite runs at release time only — 3 runs per task, median + spread. Normal/routine testing is static + a single bespoke-runner pass (state-model check + metrics + assessment, no repeats).
 
-**Open — to refine as work proceeds:** sandbox and golden task suite design — deferred, defined separately. See Appendix for Harbor/Pi/CI research.
+**Open — to refine as work proceeds:** sandbox and golden task suite design — deferred, defined separately. See Appendix for tooling decision and bespoke runner plan.
 
-### Appendix — Test Facility Research (Harbor)
+### Appendix — Test Facility
 
-**Tooling:** Harbor Framework (`harbor-framework/harbor`) — preserves each harness's native behavior (Claude Code, OpenHands, Codex CLI pre-integrated) under a shared task/verifier protocol. Not Terminus-2 — it neutralizes harness differences, wrong tool for a harness comparison.
+**Harbor Framework — evaluated, deferred, not adopted now.** Harbor (`harbor-framework/harbor`) is built for large-scale benchmark research and RL training (SFT/rollout export, public Hub/leaderboard, 90+ benchmark adapters). Its core value — sandboxed code-execution environments — targets full-pipeline testing where specialists actually execute code; our current scope is orchestrator-only (GitHub state + LLM judgment, no code execution). Adopting it now means an external framework dependency for three features (Claude Code pre-integration, `grader_type: llm-judge` scoring, a comparison viewer) that a small bespoke runner covers directly. Revisit when full-pipeline testing (through specialist dispatch/merge) is in scope — the detailed research (`BaseAgent` interface, ATIF fields, Reward Kit grading, comparison viewer, Pi RPC mechanics) is preserved in Claude memory for that point, not repeated here.
 
-**Architecture:** Tasks (instructions + environment + verifier) · Agents (`BaseAgent`: `name()`, `version()`, `setup()`, `run()`) · Environments (Docker/Daytona/Modal — likely covers the sandbox topic) · Verifiers (deterministic, or `grader_type: llm-judge`).
+**Bespoke test runner — current plan.**
+1. Runner spawns the harness (Claude Code CLI, later Pi via RPC) against a golden task instruction.
+2. Metrics parsed directly from the harness's own output — Claude Code's JSONL transcripts and Pi's `get_session_stats`/event stream already carry the full token split, timestamps, and tool-call data our metrics tier needs; no framework layer required.
+3. Pass/fail — the state-model checklist above, run as a plain script against GitHub API + local artifacts.
+4. Final assessment — a direct call to a judge model with our own rubric prompt (numeric + descriptive + derivation, per dimension, per the spec above).
+5. Reporting — a simple per-run report plus a side-by-side comparison script for release-time full-suite runs, matched to current scale.
 
-**Assessment agent:** `grader_type: llm-judge` scores criteria independently, preserved separately in `reward.json` (not blended). Rationale field is not a default output — add it ourselves in a per-task grader schema (Pydantic-model-defined). Confirmed via Reward Kit (the actual verifier package behind the grader): supports weighted multi-*criteria* aggregation (`weighted_mean` / `all_pass` / `any_pass` / `threshold`) — no redundant-judge majority voting. Judge reliability via repetition, if wanted, is on us — folds into the repeat-run design (3 runs/task at release, median + spread).
-
-**Full-leverage audit — capabilities confirmed beyond what we'd already designed for:**
-- **Native comparison matrix + results viewer.** Select multiple jobs for a side-by-side view across agent/model combinations; filter by agent/model/dataset/date; inspect rewards/durations/errors per task. This is the Claude-Code-vs-Pi release comparison — no custom dashboard needed.
-- AI-powered failure summarization exists for job/verifier-level failures — distinct from and doesn't replace the assessment agent's deliverable-quality judgment.
-- **Explicitly out of scope:** Hub / Sharing (public benchmark/leaderboard submission — ≥5 trials/task required to submit; we're not publishing) and Training Workflows (SFT export, RL rollout generation — a large part of what Harbor is built for). We're an evaluation-only consumer of Harbor; noted so the unused surface isn't mistaken for an oversight.
-
-**Metrics:** ATIF's default schema lacks cache-tier split, timing, tool-error rate, thinking tokens — the raw data exists elsewhere, not missing:
-- `TrajectoryConfig(raw_content=True)` preserves exact LLM responses (Claude Code, Terminus-2).
-- Claude Code's own JSONL transcripts (`~/.claude/projects/`) carry full `input_tokens`/`output_tokens`/`cache_creation_input_tokens`/`cache_read_input_tokens` plus per-message timestamps.
-- Pi RPC's `get_session_stats` returns input/output/cache-read/cache-write/total tokens natively.
-- `result.json` per trial has phase timestamps (`environment_setup`/`agent_setup`/`agent_execution`/`verifier`) — total wall-clock duration for free.
-- Pi's RPC event stream: message-boundary objects (`AssistantMessage`, `ToolResultMessage`) carry timestamps; the streaming execution events (`tool_execution_start`/`tool_execution_end`) do not. The adapter stamps its own wall-clock time on arrival of those events — client-side, not a Pi gap.
-
-**Pi integration:** `BaseAgent` is the interface (not the `adapters/` directory, which is for benchmark/dataset porting). RPC (`--rpc`, headless JSON stdin/stdout) or SDK mode fits `setup()`/`run()`. Adapter must explicitly call `get_session_stats`, capture Pi's event stream into `AgentContext`, and stamp arrival time on `tool_execution_start`/`tool_execution_end` for the inference-vs-tool-exec split — Claude Code gets all of this for free via its own logs, Pi won't unless wired in.
-
-**CI:** no template in Harbor's own repo — its CI is self-maintenance (lint, PyPI nightly, adapter-parity checks). `harbor run` is a plain CLI command; wiring it in is mechanical once everything above exists.
-
-| Item | Status | Effort |
-|---|---|---|
-| Pi `BaseAgent` adapter | RPC/SDK mode confirmed viable | Medium |
-| Custom metrics instrumentation | Mostly access, not capture — raw_content / JSONL / get_session_stats / result.json cover it | Small |
-| Assessment/judge criteria authoring | Native `grader_type: llm-judge` scores per-criterion; add rationale field ourselves | Small–Medium |
-| Hall-specific Harbor dataset (Tasks) | Deferred (golden task suite) | Large |
-| Verifier scripts (state-model checklist) | Spec exists above | Medium |
-| CI wiring | No template to copy; last in sequence | Small |
+| Item | Effort |
+|---|---|
+| Runner (spawn harness, capture output) | Small–Medium |
+| State-model checker scripts | Medium |
+| Metrics parsing | Small |
+| Judge/assessment call + rubric prompt | Small–Medium |
+| Comparison reporting | Small |
+| Sandbox + golden task suite | Large (deferred, unchanged) |
+| CI wiring | Small, last |
 
 ---
 
