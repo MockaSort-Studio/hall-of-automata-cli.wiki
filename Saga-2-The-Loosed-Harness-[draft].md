@@ -60,17 +60,18 @@ Purpose: deeply test and evaluate releases, and keep hall-cli behavior consisten
 
 Scope: orchestrator-only — Old Major's session, not specialist execution. As a direct consequence, Execute & Track never dispatches during evaluation; it produces a plan file instead of setting the dispatch label.
 
-**Tiered feature testing** — run per pipeline feature (Design / Goal Formalization / Plan / Execute & Track — converging toward 1 skill : 1 feature as skills reshape):
+**Tiered feature testing** — run per pipeline feature (Design / Goal Formalization / Plan / Execute & Track):
 
 1. **Pass/fail — state-model consistency.** After the feature runs, the expected local + GitHub state must exist and be correctly set.
-2. **Metrics** — descriptive/comparative numbers per feature (tokens, turns, tool-calls, latency), never blended into a qualitative score.
+2. **Metrics** — descriptive/comparative rating per feature (tokens, turns, tool-calls, latency, execution time).
 
 **Final assessment** — after all features run, an assessment agent reviews the full execution and writes a report. All qualitative judgment lives here: deliverable quality, routing soundness, persona adherence, threshold and negative scenarios.
 
-See Appendix — Testing for implementation detail, tooling decision, and open items.
+See **Appendix A** for implementation detail, tooling decision.
 
-### Appendix — Testing
+### Appendix 
 
+#### Appendix A - Testing
 **Pass/fail detail:** the expected primitive set = local artifacts + every GitHub primitive touched (issues, sub-issue wiring, labels/tags, board fields, wiki tags). Simple, general checks — no per-task fixtures, no fine-grained content checks (no PR-body regex, no acceptance-criteria-checklist content, no KR-vs-Item routing nuance). No PR testing — nothing is dispatched.
 
 **Plan file** (Execute & Track's output instead of dispatching), JSON:
@@ -91,20 +92,20 @@ See Appendix — Testing for implementation detail, tooling decision, and open i
 }
 ```
 
-**Final assessment detail:** each dimension gets its own numeric score, a descriptive justification, and an explanation of how the score was derived — dimensions are never blended into one composite. Integrity rules: the assessment model must differ from and be at least as capable as the model under test, calibrated against hand-labeled examples before trusted. No cross-harness chain-of-thought grading.
+**Final assessment detail:** each dimension gets its own numeric score, a descriptive justification, and an explanation of how the score was derived. Integrity rules: the assessment model must differ from and be at least as capable as the model under test, calibrated against hand-labeled examples before trusted. Chain-of-thought grading to compare releases.
 
 **Test cadence:** full suite runs at release time only — 3 runs per task, median + spread. Normal/routine testing is static + a single bespoke-runner pass (state-model check + metrics + assessment, no repeats).
 
 **Open — to refine as work proceeds:** sandbox and golden task suite design — deferred, defined separately.
 
-**Harbor Framework — evaluated, deferred, not adopted now.** Harbor (`harbor-framework/harbor`) is built for large-scale benchmark research and RL training (SFT/rollout export, public Hub/leaderboard, 90+ benchmark adapters). Its core value — sandboxed code-execution environments — targets full-pipeline testing where specialists actually execute code; our current scope is orchestrator-only (GitHub state + LLM judgment, no code execution). Adopting it now means an external framework dependency for three features (Claude Code pre-integration, `grader_type: llm-judge` scoring, a comparison viewer) that a small bespoke runner covers directly. Revisit when full-pipeline testing (through specialist dispatch/merge) is in scope — the detailed research (`BaseAgent` interface, ATIF fields, Reward Kit grading, comparison viewer, Pi RPC mechanics) is preserved in Claude memory for that point, not repeated here.
+**Harbor Framework — evaluated, deferred, not adopted now.** Harbor (`harbor-framework/harbor`) is built for large-scale benchmark research and RL training (SFT/rollout export, public Hub/leaderboard, 90+ benchmark adapters). Its core value — sandboxed code-execution environments — targets full-pipeline testing where specialists actually execute code; our current scope is orchestrator-only (GitHub state + LLM judgment, no code execution). Adopting it now means an external framework dependency for three features (Claude Code pre-integration, `grader_type: llm-judge` scoring, a comparison viewer) that a small bespoke runner covers directly.
 
 **Bespoke test runner — current plan.**
 1. Runner spawns the harness (Claude Code CLI, later Pi via RPC) against a golden task instruction.
 2. Metrics parsed directly from the harness's own output — Claude Code's JSONL transcripts and Pi's `get_session_stats`/event stream already carry the full token split, timestamps, and tool-call data our metrics tier needs; no framework layer required.
 3. Pass/fail — the state-model checklist above, run as a plain script against GitHub API + local artifacts.
 4. Final assessment — a direct call to a judge model with our own rubric prompt (numeric + descriptive + derivation, per dimension, per the spec above).
-5. Reporting — a simple per-run report plus a side-by-side comparison script for release-time full-suite runs, matched to current scale.
+5. Reporting — a simple per-run report.
 
 | Item | Effort |
 |---|---|
