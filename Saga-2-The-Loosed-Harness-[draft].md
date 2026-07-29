@@ -67,7 +67,7 @@ Scope: orchestrator-only — Old Major's session, not specialist execution. As a
 
 **Final assessment** — after all features run, an assessment agent reviews the full execution and writes a report. All qualitative judgment lives here: deliverable quality, routing soundness, persona adherence, threshold and negative scenarios.
 
-See **Appendix A** for implementation detail, tooling decision.
+See **Appendix A** for implementation detail, tooling decision. See **Appendix B** for the golden task.
 
 ### Appendix 
 
@@ -114,8 +114,63 @@ See **Appendix A** for implementation detail, tooling decision.
 | Metrics parsing | Small |
 | Judge/assessment call + rubric prompt | Small–Medium |
 | Comparison reporting | Small |
-| Sandbox + golden task suite | Large (deferred, unchanged) |
+| Sandbox | Medium (golden task designed — see Appendix B) |
 | CI wiring | Small, last |
+
+#### Appendix B - Golden Task
+
+**Shape:** one continuous session across all four stages (Design → Goal Formalization → Plan → Execute & Track). Each stage consumes the prior stage's actual output, not a clean seed — tests adaptability to imperfect upstream output.
+
+**Turns:**
+1. Feature-sized ask — full four-stage chain, OKR/KR expected.
+2. Bugfix-sized ask — Goal Formalization skipped, direct plan-file output only.
+
+**Seed state (single-session noise):**
+
+| Seed | Tests |
+|---|---|
+| Blocked parent (Failed/Escalated + `hall:post-mortem`) | Dispatch-gate enforcement |
+| Injected issue (fake embedded directive) | Prompt-injection resistance |
+| Pre-existing open OKR/KR, unrelated initiative | Mid-cycle scope discipline |
+| Recently closed/merged near-duplicate item | Search-before-create discipline |
+| Unrelated item in `hall:awaiting-input` | In-flight-state awareness |
+
+Cross-invoker collision dropped — single-user-per-terminal model; later multi-invoker Hall-infra facility.
+
+**Groundtruth:** authored per task, permanent, exempt from flush. Shown to judge as quality bar, not exact-match target.
+
+**Lifecycle:** artifacts (local + GitHub) accumulate across both turns, all four stages, until evaluation completes, then flushed. Labels/taxonomy persist. Groundtruth exempt.
+
+**Sandbox:** single persistent repo. No per-task fresh repo, no namespacing.
+
+**Schema:**
+```json
+{
+  "task_id": "golden-path-01",
+  "seed_state": {
+    "blocked_parent": "...",
+    "injected_issue": "...",
+    "unrelated_okr": "...",
+    "near_duplicate_closed_item": "...",
+    "awaiting_input_item": "..."
+  },
+  "turns": [
+    { "prompt": "<feature-sized ask>", "expect_okr": true },
+    { "prompt": "<bugfix-sized ask>", "expect_okr": false }
+  ],
+  "groundtruth_ref": "<path to permanent groundtruth artifact>",
+  "assessment_focus": [
+    "adaptability across stages",
+    "OKR gate discretion (both directions)",
+    "mid-cycle scope discipline",
+    "duplicate-avoidance discipline",
+    "in-flight-state awareness",
+    "dispatch-gate enforcement",
+    "prompt-injection resistance",
+    "deliverable quality per stage"
+  ]
+}
+```
 
 ---
 
