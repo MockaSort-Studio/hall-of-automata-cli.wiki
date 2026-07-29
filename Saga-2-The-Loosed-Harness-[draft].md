@@ -91,24 +91,30 @@ Plan file (Execute & Track's output instead of dispatching), JSON:
 
 ### Appendix — Test Facility Research (Harbor)
 
-Tooling decision: **Harbor Framework** (`harbor-framework/harbor`), not Terminus-2 — Terminus-2 is a *neutral* scaffold built to strip harness differences out for fair model-vs-model comparison, the opposite of what a harness migration needs. Harbor preserves each harness's native behavior (Claude Code, OpenHands, Codex CLI, etc. are pre-integrated) under a shared task/verifier protocol, which is the right fit for Claude Code vs. Pi.
+**Tooling:** Harbor Framework (`harbor-framework/harbor`) — preserves each harness's native behavior (Claude Code, OpenHands, Codex CLI pre-integrated) under a shared task/verifier protocol. Not Terminus-2 — it neutralizes harness differences, wrong tool for a harness comparison.
 
-**Architecture:** Tasks (instructions + environment + verifier) · Agents (`BaseAgent`: `name()`, `version()`, `setup()`, `run()` — the harness under test) · Environments (Docker/Daytona/Modal containers — likely covers what our deferred "sandbox" topic needs) · Verifiers (deterministic checks, or `grader_type: llm-judge` rubric scoring).
+**Architecture:** Tasks (instructions + environment + verifier) · Agents (`BaseAgent`: `name()`, `version()`, `setup()`, `run()`) · Environments (Docker/Daytona/Modal — likely covers the sandbox topic) · Verifiers (deterministic, or `grader_type: llm-judge`).
 
-**Harbor already provides most of the assessment-agent mechanism.** `grader_type: llm-judge` scores criteria independently and preserves them separately (e.g. `{"creativity": 0.9, "humor": 0.7}` in `reward.json` — not blended into one scalar, consistent with our rule). Gap: default output is numeric-only, no rationale — getting the "explain how it was derived" requirement means authoring our own grader schema with an added rationale field (the tutorial's example is a plain per-task-defined Pydantic model, so this is supported, just not automatic). Unconfirmed from Harbor's own docs (only from a secondary source): whether multi-judge majority voting is a real built-in reliability feature.
+**Assessment agent:** `grader_type: llm-judge` scores criteria independently, preserved separately in `reward.json` (not blended). Rationale field is not a default output — add it ourselves in a per-task grader schema (Pydantic-model-defined). Unconfirmed: whether multi-judge majority voting is a real feature (only seen in a secondary source).
 
-**ATIF (Agent Trajectory Format) does not cover our full metrics tier — custom instrumentation is required regardless of Harbor.** Present: `prompt_tokens`, `completion_tokens`, `cached_tokens` (generic, not split into cache_creation/cache_read), `cost_usd`, `total_steps`, `llm_call_count` (v1.7+), per-step `tool_calls`. Absent: cache-tier split, any timing/latency field, explicit tool-call-error-rate, thinking-token count.
+**Metrics:** ATIF's default schema lacks cache-tier split, timing, tool-error rate, thinking tokens — the raw data exists elsewhere, not missing:
+- `TrajectoryConfig(raw_content=True)` preserves exact LLM responses (Claude Code, Terminus-2).
+- Claude Code's own JSONL transcripts (`~/.claude/projects/`) carry full `input_tokens`/`output_tokens`/`cache_creation_input_tokens`/`cache_read_input_tokens` plus per-message timestamps.
+- Pi RPC's `get_session_stats` returns input/output/cache-read/cache-write/total tokens natively.
+- `result.json` per trial has phase timestamps (`environment_setup`/`agent_setup`/`agent_execution`/`verifier`) — total wall-clock duration for free.
+- Open: whether Pi's RPC event stream carries per-event timestamps, needed for the inference-time vs. tool-execution-time split within `agent_execution`.
 
-**Pi integration path confirmed viable.** Pi has four modes (interactive, print/JSON, RPC, SDK); RPC (`--rpc`, headless JSON over stdin/stdout, built for embedding) or SDK mode fit Harbor's `BaseAgent.setup()/run()` pattern. The earlier open question (`adapters/{name}/`) was a wrong lead — that directory is for porting benchmarks/datasets into Harbor's format, not for adding a new agent/harness; `BaseAgent` is the correct interface.
+**Pi integration:** `BaseAgent` is the interface (not the `adapters/` directory, which is for benchmark/dataset porting). RPC (`--rpc`, headless JSON stdin/stdout) or SDK mode fits `setup()`/`run()`. Adapter must explicitly call `get_session_stats` and capture Pi's event stream into `AgentContext` — Claude Code gets this for free via its own logs, Pi won't unless wired in.
 
-**No CI template exists to copy.** Harbor's own `.github/workflows/` is entirely about maintaining the Harbor package itself (lint, type-check, PyPI nightly dev release, adapter-parity validation) — nothing demonstrates running an eval suite in CI. `harbor run` is a plain CLI command; wiring it into our pipeline is mechanically simple once everything below it exists.
+**CI:** no template in Harbor's own repo — its CI is self-maintenance (lint, PyPI nightly, adapter-parity checks). `harbor run` is a plain CLI command; wiring it in is mechanical once everything above exists.
 
 | Item | Status | Effort |
 |---|---|---|
-| Pi `BaseAgent` adapter | De-risked — RPC/SDK mode confirmed | Medium |
-| Custom metrics instrumentation (cache split, latency, tool-call rate) | Required regardless of Harbor | Medium |
-| Assessment/judge criteria authoring | Smaller than first estimated — native `grader_type: llm-judge` does per-criterion scoring; add a rationale field ourselves | Small–Medium |
+| Pi `BaseAgent` adapter | RPC/SDK mode confirmed viable | Medium |
+| Custom metrics instrumentation | Mostly access, not capture — raw_content / JSONL / get_session_stats / result.json cover it | Small |
+| Assessment/judge criteria authoring | Native `grader_type: llm-judge` scores per-criterion; add rationale field ourselves | Small–Medium |
 | Verify multi-judge reliability mechanism | Unconfirmed from primary source | Small (research) |
+| Pi RPC event-stream timestamps | Unconfirmed — needed for inference/tool-exec split | Small (research) |
 | Hall-specific Harbor dataset (Tasks) | Deferred (golden task suite) | Large |
 | Verifier scripts (state-model checklist) | Spec exists above | Medium |
 | CI wiring | No template to copy; last in sequence | Small |
