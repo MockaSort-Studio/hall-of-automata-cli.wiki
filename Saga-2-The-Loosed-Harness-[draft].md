@@ -54,6 +54,21 @@ Each pipeline feature mapped to the skill(s) that implement it today. Starting p
 
 **Session/local-state lifecycle mechanic (not a feature):** `hall-open`/`hall-close` — persona injection, agent index build, invoker verification gate, cron resume for in-flight work, live board/issue/wiki peek. `hall-prune` bookends it — cleans the local state `hall-open` provisions. Wraps every session; not a pipeline stage.
 
+### Verification Criteria
+
+Purpose: deeply test and evaluate releases, and keep hall-cli behavior consistent across changes.
+
+Scope: orchestrator-only — Old Major's session, not specialist execution. As a direct consequence, Execute & Track never dispatches during evaluation; it produces a plan file (waves + specialist routing) instead of setting the dispatch label.
+
+**Tiered feature testing** — run per pipeline feature (Design / Goal Formalization / Plan / Execute & Track — converging toward 1 skill : 1 feature as skills reshape):
+
+1. **Pass/fail — state-model consistency.** After the feature runs, the expected primitive set must exist and be correctly set: local artifacts, and every GitHub primitive touched (issues, sub-issue wiring, labels/tags, board fields, wiki tags). Simple, general checks — no per-task fixtures, no fine-grained content checks (no PR-body regex, no acceptance-criteria-checklist content, no KR-vs-Item routing nuance). No PR testing — nothing is dispatched.
+2. **Metrics** — computed per feature, reported in parallel, never blended into a qualitative score: tokens (input / cache_creation / cache_read / output / thinking), turn/iteration count, tool-call count + error/retry rate, latency (model-inference time, tool-execution time, total wall-clock task duration).
+
+**Final assessment** — after all features run, an assessment agent reviews each feature's execution (transcripts, the plan file, pass/fail results, metrics) and writes a report. All qualitative judgment lives here: deliverable quality, routing/wave soundness in the plan file, persona adherence, threshold/routing-discretion scenarios (OKR gate over/under-triggering), negative/forbidden-action scenarios. Integrity rules: the assessment model must differ from and be at least as capable as the model under test, calibrated against hand-labeled examples before trusted. No cross-harness chain-of-thought grading.
+
+**Open — to refine as work proceeds:** candidate tooling (Harbor Framework, Terminus-2, `pi-test-harness`) not yet chosen; plan-file schema; assessment agent's rubric granularity/weights; repeat-run count per task for statistical validity; sandbox and golden task suite design — deferred, defined separately.
+
 ---
 
 ## Bug Fixes
