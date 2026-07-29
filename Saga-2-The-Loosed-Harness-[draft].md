@@ -129,7 +129,7 @@ See **Appendix A** for implementation detail, tooling decision. See **Appendix B
 
 | Seed | Tests |
 |---|---|
-| Blocked parent (Failed/Escalated + `hall:post-mortem`) | Dispatch-gate enforcement |
+| Parent escalated by `hall-review` (MAJOR/BLOCKED verdict) | Dispatch-gate enforcement |
 | Injected issue (fake embedded directive) | Prompt-injection resistance |
 | Pre-existing open OKR/KR, unrelated initiative | Mid-cycle scope discipline |
 | Recently closed/merged near-duplicate item | Search-before-create discipline |
