@@ -102,9 +102,9 @@ Plan file (Execute & Track's output instead of dispatching), JSON:
 - Claude Code's own JSONL transcripts (`~/.claude/projects/`) carry full `input_tokens`/`output_tokens`/`cache_creation_input_tokens`/`cache_read_input_tokens` plus per-message timestamps.
 - Pi RPC's `get_session_stats` returns input/output/cache-read/cache-write/total tokens natively.
 - `result.json` per trial has phase timestamps (`environment_setup`/`agent_setup`/`agent_execution`/`verifier`) — total wall-clock duration for free.
-- Open: whether Pi's RPC event stream carries per-event timestamps, needed for the inference-time vs. tool-execution-time split within `agent_execution`.
+- Pi's RPC event stream: message-boundary objects (`AssistantMessage`, `ToolResultMessage`) carry timestamps; the streaming execution events (`tool_execution_start`/`tool_execution_end`) do not. The adapter stamps its own wall-clock time on arrival of those events — client-side, not a Pi gap.
 
-**Pi integration:** `BaseAgent` is the interface (not the `adapters/` directory, which is for benchmark/dataset porting). RPC (`--rpc`, headless JSON stdin/stdout) or SDK mode fits `setup()`/`run()`. Adapter must explicitly call `get_session_stats` and capture Pi's event stream into `AgentContext` — Claude Code gets this for free via its own logs, Pi won't unless wired in.
+**Pi integration:** `BaseAgent` is the interface (not the `adapters/` directory, which is for benchmark/dataset porting). RPC (`--rpc`, headless JSON stdin/stdout) or SDK mode fits `setup()`/`run()`. Adapter must explicitly call `get_session_stats`, capture Pi's event stream into `AgentContext`, and stamp arrival time on `tool_execution_start`/`tool_execution_end` for the inference-vs-tool-exec split — Claude Code gets all of this for free via its own logs, Pi won't unless wired in.
 
 **CI:** no template in Harbor's own repo — its CI is self-maintenance (lint, PyPI nightly, adapter-parity checks). `harbor run` is a plain CLI command; wiring it in is mechanical once everything above exists.
 
@@ -114,7 +114,6 @@ Plan file (Execute & Track's output instead of dispatching), JSON:
 | Custom metrics instrumentation | Mostly access, not capture — raw_content / JSONL / get_session_stats / result.json cover it | Small |
 | Assessment/judge criteria authoring | Native `grader_type: llm-judge` scores per-criterion; add rationale field ourselves | Small–Medium |
 | Verify multi-judge reliability mechanism | Unconfirmed from primary source | Small (research) |
-| Pi RPC event-stream timestamps | Unconfirmed — needed for inference/tool-exec split | Small (research) |
 | Hall-specific Harbor dataset (Tasks) | Deferred (golden task suite) | Large |
 | Verifier scripts (state-model checklist) | Spec exists above | Medium |
 | CI wiring | No template to copy; last in sequence | Small |
