@@ -58,14 +58,22 @@ Each pipeline feature mapped to the skill(s) that implement it today. Starting p
 
 Purpose: deeply test and evaluate releases, and keep hall-cli behavior consistent across changes.
 
-Scope: orchestrator-only — Old Major's session, not specialist execution. As a direct consequence, Execute & Track never dispatches during evaluation; it produces a plan file (waves + specialist routing) instead of setting the dispatch label.
+Scope: orchestrator-only — Old Major's session, not specialist execution. As a direct consequence, Execute & Track never dispatches during evaluation; it produces a plan file instead of setting the dispatch label.
 
 **Tiered feature testing** — run per pipeline feature (Design / Goal Formalization / Plan / Execute & Track — converging toward 1 skill : 1 feature as skills reshape):
 
-1. **Pass/fail — state-model consistency.** After the feature runs, the expected primitive set must exist and be correctly set: local artifacts, and every GitHub primitive touched (issues, sub-issue wiring, labels/tags, board fields, wiki tags). Simple, general checks — no per-task fixtures, no fine-grained content checks (no PR-body regex, no acceptance-criteria-checklist content, no KR-vs-Item routing nuance). No PR testing — nothing is dispatched.
-2. **Metrics** — computed per feature, reported in parallel, descriptive/comparative only (no thresholds — used to explain and justify changes release-over-release, never blended into a qualitative score): tokens (input / cache_creation / cache_read / output / thinking), turn/iteration count, tool-call count + error/retry rate, latency (model-inference time, tool-execution time, total wall-clock task duration).
+1. **Pass/fail — state-model consistency.** After the feature runs, the expected local + GitHub state must exist and be correctly set.
+2. **Metrics** — descriptive/comparative numbers per feature (tokens, turns, tool-calls, latency), never blended into a qualitative score.
 
-Plan file (Execute & Track's output instead of dispatching), JSON:
+**Final assessment** — after all features run, an assessment agent reviews the full execution and writes a report. All qualitative judgment lives here: deliverable quality, routing soundness, persona adherence, threshold and negative scenarios.
+
+See Appendix — Testing for implementation detail, tooling decision, and open items.
+
+### Appendix — Testing
+
+**Pass/fail detail:** the expected primitive set = local artifacts + every GitHub primitive touched (issues, sub-issue wiring, labels/tags, board fields, wiki tags). Simple, general checks — no per-task fixtures, no fine-grained content checks (no PR-body regex, no acceptance-criteria-checklist content, no KR-vs-Item routing nuance). No PR testing — nothing is dispatched.
+
+**Plan file** (Execute & Track's output instead of dispatching), JSON:
 ```json
 {
   "plan_id": "<string>",
@@ -83,13 +91,11 @@ Plan file (Execute & Track's output instead of dispatching), JSON:
 }
 ```
 
-**Final assessment** — after all features run, an assessment agent reviews each feature's execution (transcripts, the plan file, pass/fail results, metrics) and writes a report. All qualitative judgment lives here: deliverable quality, routing/wave soundness in the plan file, persona adherence, threshold/routing-discretion scenarios (OKR gate over/under-triggering), negative/forbidden-action scenarios. Each dimension gets its own numeric score, a descriptive justification, and an explanation of how the score was derived — dimensions are never blended into one composite. Integrity rules: the assessment model must differ from and be at least as capable as the model under test, calibrated against hand-labeled examples before trusted. No cross-harness chain-of-thought grading.
+**Final assessment detail:** each dimension gets its own numeric score, a descriptive justification, and an explanation of how the score was derived — dimensions are never blended into one composite. Integrity rules: the assessment model must differ from and be at least as capable as the model under test, calibrated against hand-labeled examples before trusted. No cross-harness chain-of-thought grading.
 
 **Test cadence:** full suite runs at release time only — 3 runs per task, median + spread. Normal/routine testing is static + a single bespoke-runner pass (state-model check + metrics + assessment, no repeats).
 
-**Open — to refine as work proceeds:** sandbox and golden task suite design — deferred, defined separately. See Appendix for tooling decision and bespoke runner plan.
-
-### Appendix — Test Facility
+**Open — to refine as work proceeds:** sandbox and golden task suite design — deferred, defined separately.
 
 **Harbor Framework — evaluated, deferred, not adopted now.** Harbor (`harbor-framework/harbor`) is built for large-scale benchmark research and RL training (SFT/rollout export, public Hub/leaderboard, 90+ benchmark adapters). Its core value — sandboxed code-execution environments — targets full-pipeline testing where specialists actually execute code; our current scope is orchestrator-only (GitHub state + LLM judgment, no code execution). Adopting it now means an external framework dependency for three features (Claude Code pre-integration, `grader_type: llm-judge` scoring, a comparison viewer) that a small bespoke runner covers directly. Revisit when full-pipeline testing (through specialist dispatch/merge) is in scope — the detailed research (`BaseAgent` interface, ATIF fields, Reward Kit grading, comparison viewer, Pi RPC mechanics) is preserved in Claude memory for that point, not repeated here.
 
