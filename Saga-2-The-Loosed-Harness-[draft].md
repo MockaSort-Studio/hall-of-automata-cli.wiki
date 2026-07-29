@@ -85,9 +85,9 @@ Plan file (Execute & Track's output instead of dispatching), JSON:
 
 **Final assessment** — after all features run, an assessment agent reviews each feature's execution (transcripts, the plan file, pass/fail results, metrics) and writes a report. All qualitative judgment lives here: deliverable quality, routing/wave soundness in the plan file, persona adherence, threshold/routing-discretion scenarios (OKR gate over/under-triggering), negative/forbidden-action scenarios. Each dimension gets its own numeric score, a descriptive justification, and an explanation of how the score was derived — dimensions are never blended into one composite. Integrity rules: the assessment model must differ from and be at least as capable as the model under test, calibrated against hand-labeled examples before trusted. No cross-harness chain-of-thought grading.
 
-**Test cadence:** full suite (repeat runs, full release-grade assessment) runs at release time only. Normal/routine testing is static + a single Harbor-driven pass (state-model check + metrics + assessment, no repeats).
+**Test cadence:** full suite runs at release time only — 3 runs per task, median + spread. Normal/routine testing is static + a single Harbor-driven pass (state-model check + metrics + assessment, no repeats).
 
-**Open — to refine as work proceeds:** repeat-run count per task for statistical validity; sandbox and golden task suite design — deferred, defined separately. See Appendix for Harbor/Pi/CI research.
+**Open — to refine as work proceeds:** sandbox and golden task suite design — deferred, defined separately. See Appendix for Harbor/Pi/CI research.
 
 ### Appendix — Test Facility Research (Harbor)
 
@@ -95,7 +95,12 @@ Plan file (Execute & Track's output instead of dispatching), JSON:
 
 **Architecture:** Tasks (instructions + environment + verifier) · Agents (`BaseAgent`: `name()`, `version()`, `setup()`, `run()`) · Environments (Docker/Daytona/Modal — likely covers the sandbox topic) · Verifiers (deterministic, or `grader_type: llm-judge`).
 
-**Assessment agent:** `grader_type: llm-judge` scores criteria independently, preserved separately in `reward.json` (not blended). Rationale field is not a default output — add it ourselves in a per-task grader schema (Pydantic-model-defined). Unconfirmed: whether multi-judge majority voting is a real feature (only seen in a secondary source).
+**Assessment agent:** `grader_type: llm-judge` scores criteria independently, preserved separately in `reward.json` (not blended). Rationale field is not a default output — add it ourselves in a per-task grader schema (Pydantic-model-defined). Confirmed via Reward Kit (the actual verifier package behind the grader): supports weighted multi-*criteria* aggregation (`weighted_mean` / `all_pass` / `any_pass` / `threshold`) — no redundant-judge majority voting. Judge reliability via repetition, if wanted, is on us — folds into the repeat-run design (3 runs/task at release, median + spread).
+
+**Full-leverage audit — capabilities confirmed beyond what we'd already designed for:**
+- **Native comparison matrix + results viewer.** Select multiple jobs for a side-by-side view across agent/model combinations; filter by agent/model/dataset/date; inspect rewards/durations/errors per task. This is the Claude-Code-vs-Pi release comparison — no custom dashboard needed.
+- AI-powered failure summarization exists for job/verifier-level failures — distinct from and doesn't replace the assessment agent's deliverable-quality judgment.
+- **Explicitly out of scope:** Hub / Sharing (public benchmark/leaderboard submission — ≥5 trials/task required to submit; we're not publishing) and Training Workflows (SFT export, RL rollout generation — a large part of what Harbor is built for). We're an evaluation-only consumer of Harbor; noted so the unused surface isn't mistaken for an oversight.
 
 **Metrics:** ATIF's default schema lacks cache-tier split, timing, tool-error rate, thinking tokens — the raw data exists elsewhere, not missing:
 - `TrajectoryConfig(raw_content=True)` preserves exact LLM responses (Claude Code, Terminus-2).
@@ -113,7 +118,6 @@ Plan file (Execute & Track's output instead of dispatching), JSON:
 | Pi `BaseAgent` adapter | RPC/SDK mode confirmed viable | Medium |
 | Custom metrics instrumentation | Mostly access, not capture — raw_content / JSONL / get_session_stats / result.json cover it | Small |
 | Assessment/judge criteria authoring | Native `grader_type: llm-judge` scores per-criterion; add rationale field ourselves | Small–Medium |
-| Verify multi-judge reliability mechanism | Unconfirmed from primary source | Small (research) |
 | Hall-specific Harbor dataset (Tasks) | Deferred (golden task suite) | Large |
 | Verifier scripts (state-model checklist) | Spec exists above | Medium |
 | CI wiring | No template to copy; last in sequence | Small |
