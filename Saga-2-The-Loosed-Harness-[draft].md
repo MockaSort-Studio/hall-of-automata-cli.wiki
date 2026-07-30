@@ -117,6 +117,29 @@ See **Appendix A** for implementation detail, tooling decision. See **Appendix B
 | Sandbox | Medium (golden task designed — see Appendix B) |
 | CI wiring | Small, last |
 
+**Sandbox provisioning (2026-07-30):**
+
+`hall-wits-arena` — a dedicated persistent repo, admin-scoped token kept separate from the shared Hall PAT (deletion mutations need repo-admin, no reason to grant that broadly).
+
+Structure: one folder per fixture. Each fixture is a golden task exercising either the full four-stage pipeline or a single orchestrator decision in isolation (routing-only — plan-file output, no dispatch, per the orchestrator-only scope above). Folder contents: golden task + seed scenarios (Appendix B schema), prompts, groundtruth objects (permanent OKR/KR/Issue/Item/Wiki template examples with brief guidelines, exempt from flush), housekeeping (run-id tagging config).
+
+Provisioning: a script creates GitHub primitives fresh per run, tagged with the run id — fixtures reference seeds by label, never a hardcoded issue number. Cleanup deletes everything tagged for that run via `deleteIssue` / `deleteProjectV2Item` GraphQL mutations, then force-pushes the wiki back to its baseline commit. Full teardown, full re-provision — no soft reset.
+
+State-model checker: lives in `hall-of-automata-cli` (this repo), not the arena — one generic engine, fixture-specific expected-state as data, not a script per fixture.
+
+**CI flow:**
+1. PR comment triggers the workflow — author-association gate (`MEMBER`/`OWNER`/`COLLABORATOR` only; PR content is untrusted, per prompt-injection-awareness).
+2. Workflow runs Claude Code against the PR's hall-cli.
+3. Fetches `hall-wits-arena`, runs the pipeline against the fixture.
+4. Runs the state-model checker (from hall-cli) against the fixture's expected-state data.
+5. Runs Claude Code as **Popotron — The Master of Wits** (judge persona + rubric, opus model, lives in `hall-wits-arena`, never registered in `agents.json` — not a dispatchable specialist).
+6. Assessment report posted as a comment on the triggering PR.
+7. Cleanup: delete run-tagged primitives, reset wiki to baseline.
+
+**Harness scope:** Claude Code only for now. Output field names kept harness-neutral (`tokens`, `turns`, `tool_calls`) so a Pi adapter can be added later without a rename — the adapter itself stays out of scope for this pass.
+
+**Confirmed:** orchestrator-only — per-specialist fixtures test Old Major's routing decision, not actual specialist execution.
+
 #### Appendix B - Golden Task
 
 **Shape:** one continuous session across all four stages (Design → Goal Formalization → Plan → Execute & Track). Each stage consumes the prior stage's actual output, not a clean seed — tests adaptability to imperfect upstream output.
