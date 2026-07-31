@@ -192,7 +192,7 @@ Cross-invoker collision dropped — single-user-per-terminal model; later multi-
 
 | # | OKR | Link | Status |
 |---|-----|------|--------|
-| 1 |     |      | open   |
+| 1 | Every hall-cli PR is automatically verified end-to-end against a golden task before merge | [#328](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/328) | open |
 
 ---
 
