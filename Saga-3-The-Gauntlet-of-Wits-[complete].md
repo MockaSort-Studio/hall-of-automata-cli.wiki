@@ -1,4 +1,4 @@
-_Saga type: infrastructure. Status: open. Filed: 2026-08-01._
+_Saga type: infrastructure. Status: complete. Filed: 2026-08-01. Closed: 2026-08-01._
 _Source: split out of Saga 2 "The Loosed Harness" — verification/testing scope grew large enough to warrant its own cycle._
 
 ---
@@ -54,12 +54,12 @@ sequenceDiagram
 
 ### Verification criteria
 
-| # | Criterion | How to prove |
-|---|-----------|---------------|
-| 1 | A sandbox run of `golden-path-01` produces `eval-dispatch-plan.json`, run-tagged GitHub primitives, and captured transcripts, with no real `hall:<specialist>` label ever applied | Runner completes end-to-end against the sandbox; artifacts inspected |
-| 2 | The state-model checker correctly passes/fails all 7 checklist points against a completed run | Run checker against `golden-path-01`'s groundtruth; assert expected verdict |
-| 3 | Popotron produces a calibrated, per-dimension assessment from a completed run | Compare judge output against hand-labeled groundtruth for `golden-path-01` |
-| 4 | A PR comment on hall-cli triggers the full flow and posts one assessment comment back on that same PR | End-to-end CI run against a real hall-cli PR |
+| # | Criterion | How to prove | Status |
+|---|-----------|---------------|--------|
+| 1 | A sandbox run of `golden-path-01` produces `eval-dispatch-plan.json`, run-tagged GitHub primitives, and captured transcripts, with no real `hall:<specialist>` label ever applied | Runner completes end-to-end against the sandbox; artifacts inspected | ✅ KR 3.1 |
+| 2 | The state-model checker correctly passes/fails all 7 checklist points against a completed run | Run checker against `golden-path-01`'s groundtruth; assert expected verdict | ✅ KR 3.2 |
+| 3 | Popotron produces a calibrated, per-dimension assessment from a completed run | Compare judge output against hand-labeled groundtruth for `golden-path-01` | ✅ KR 3.3 |
+| 4 | A PR comment on hall-cli triggers the full flow and posts one assessment comment back on that same PR | End-to-end CI run against a real hall-cli PR | ✅ KR 3.4 |
 
 ### Appendix
 
@@ -192,7 +192,7 @@ Cross-invoker collision dropped — single-user-per-terminal model; later multi-
 
 | # | OKR | Link | Status |
 |---|-----|------|--------|
-| 1 | Every hall-cli PR is automatically verified end-to-end against a golden task before merge | [#328](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/328) | open |
+| 1 | Every hall-cli PR is automatically verified end-to-end against a golden task before merge | [#328](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/328) | complete |
 
 ---
 
