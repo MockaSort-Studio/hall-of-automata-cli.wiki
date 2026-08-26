@@ -1,4 +1,4 @@
-_Saga type: infrastructure migration. Repo: hall-of-automata-cli. Status: draft. Filed: 2026-07-20._
+_Saga type: infrastructure migration. Repo: hall-of-automata-cli. Status: open. Filed: 2026-07-20._
 
 ---
 
