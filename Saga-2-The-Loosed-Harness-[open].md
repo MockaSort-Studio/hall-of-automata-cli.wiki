@@ -102,6 +102,17 @@ Applies to Problem 3 (conversation dilution). A "Stage Dispatch" is the atomic u
 
 ---
 
+## Plan
+
+| OKR | KR | Status |
+|---|---|---|
+| [OKR 7 — Crew end-to-end #355](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/355) | [KR 7.1 #356](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/356) Crew's Fabric assumptions hold under a live actor | ⬜ Open |
+| | [KR 7.2 #357](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/357) A single-specialist Stage Dispatch runs end-to-end on Pi | ⬜ Open |
+| | [KR 7.3 #358](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/358) A full Crew squad completes a real hall-saga Phase 3 dispatch | ⬜ Open |
+| | [KR 7.4 #359](https://github.com/MockaSort-Studio/hall-of-automata-cli/issues/359) The Crew-based Phase 3 implementation passes Saga 3's harness at parity | ⬜ Open |
+
+---
+
 ## Bug Fixes
 
 _No bug fixes logged yet._
