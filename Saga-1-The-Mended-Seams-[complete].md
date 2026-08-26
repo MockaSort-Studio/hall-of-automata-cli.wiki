@@ -1,4 +1,4 @@
-_Saga type: revision. Repo: hall-of-automata-cli. Status: draft. Filed: 2026-07-22._
+_Saga type: revision. Repo: hall-of-automata-cli. Status: complete. Filed: 2026-07-22._
 
 ---
 
