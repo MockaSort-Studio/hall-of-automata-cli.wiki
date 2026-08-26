@@ -116,3 +116,28 @@ Applies to Problem 3 (conversation dilution). A "Stage Dispatch" is the atomic u
 ## Bug Fixes
 
 _No bug fixes logged yet._
+
+
+---
+
+## Findings from KR 7.1 spikes (updated 2026-08-26)
+
+Items #360 and #361 ran against live `pi-fabric` actors — first two Crew assumptions now confirmed from a real run, not documentation, plus new findings the appendix above didn't anticipate.
+
+**Mesh delivery, confirmed and timed.** A `mesh.publish` to a topic reached the subscribed actor's mailbox (visible in the actor's own session log, not inferred); its reply was independently confirmed via `mesh.read` from Main. Observed timing on one run: 1473ms mailbox delivery latency, 3208ms actor processing (real model turn), 4681ms total round trip. Confirms the "next natural checkpoint, not instant" claim with real numbers — a Stage Dispatch is multi-second minimum; design for async, not tight polling.
+
+**`tools: ["bash"]` grant, confirmed.** An actor with the grant ran a real shell command and reported its genuine output over mesh, independently verified.
+
+**New finding — topic subscription ignores `to` for delivery.** An actor already subscribed to a topic (`agents.create({ topics: [...] })`) receives *every* message published to that topic, regardless of the event's `to` field. `to` is metadata on the event, not a subscription filter. Reusing a generic topic name across two separate spike runs caused the Item #360 actor (still alive, still subscribed) to react to a ping addressed only to the Item #361 actor.
+
+**Resulting discipline for KR 7.3's real Crew — pub/sub vs. ask/tell:**
+- **Pub/sub (`mesh.publish`/`mesh.read` on a topic)** — lifecycle and control broadcast only: lead's stop/wait/start instructions to the whole squad, "specialist X is done" notifications. Matches how Fabric's own internal actor mechanism already uses topic-shaped event subscriptions (`agent_settled`, `tool_error`) for the same purpose.
+- **`agents.tell`/`agents.ask`** — anything genuinely point-to-point. `tell` for fire-and-forget ("go look at X"), `ask` for doubt resolution (already anticipated for the lead's Review step; generalizes naturally to specialist↔specialist).
+- **Content lives on GitHub, never in a mesh event.** A specialist writes its finding to the Discussion first, gets the comment URL back, *then* `tell`s the peer with that URL — never the content itself. Directly avoids the mesh event size cap (256 KiB, truncates past budget) and keeps the no-local-mirror discipline consistent: mesh is a live signal that something changed, GitHub is the only place the something actually lives.
+- **Sequencing matters**: write-then-tell must be strictly ordered (post, get the URL back, only then notify) — a fast `tell` racing a slow Discussion write means the peer reads nothing.
+- **Topic scoping**: use a per-dispatch topic (e.g. `crew.<runId>`), not a shared generic name — the #360/#361 cross-talk was caused entirely by topic reuse across unrelated runs.
+- **Open decision, not yet resolved**: does every specialist get real Discussion-write access (multiplies the `bash`/`gh` tool-grant surface beyond the lead), or does content-writing stay lead-mediated (specialists ask the lead to post on their behalf, reintroducing a translation step)? Needs an explicit answer before KR 7.3, not a default.
+
+**Resolution path for the coarse `bash` grant gap.** `pi-git-extension` (chore, #363) currently ships as a plain Node CLI invoked via `pi.bash` — still requires the full, coarse `tools: ["bash"]` grant, no narrower than before. The real fix, confirmed from `pi-fabric`'s own component-registration pattern (`context.provide()`, a genuine Fabric provider namespace): register the same GitHub actions as a proper component instead of a shell-invoked CLI. A specialist could then call e.g. `tools.call({ref: "git.subissueAdd", ...})` with `tools: []` — **zero shell access at all** — since Fabric providers are reachable through `fabric_exec` independent of the `tools` allowlist (which only ever gates the portable core set: read/grep/find/ls/bash/edit/write). Sequencing: extract into a real component only after KR 7.3 exercises the action set for real, not before — same reasoning as staging the spike scripts ahead of the squad.
+
+**Not currently in scope, resolved for the record**: KR 7.3's specialists (`hall-saga` Phase 3, research/fact-checking) need `read`/`grep`/`find`/`ls` plus the scoped GitHub-write component — no `edit`/`write`/`bash`, since they investigate and report, not implement. If a future Crew squad ever needs to write code, `edit`/`write` don't require `bash` at all (separate tool categories); for running specific commands (tests, builds) without an open shell, `fabric-schema`'s `trusted_command` evidence type (a static, host-configured, named allowlist — "names resolve to static host configuration," never free-form shell) is the existing Fabric mechanism, same least-privilege principle as the GitHub component. The real code-implementation dispatch (specialists opening PRs) stays entirely on the existing Claude Code plugin path, untouched by this migration.
