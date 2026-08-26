@@ -58,6 +58,27 @@ Each pipeline feature mapped to the skill(s) that implement it today. Starting p
 
 Split out 2026-08-01 into its own cycle: **[[Saga-3-The-Gauntlet-of-Wits-[open]]]**. That saga's scope (state-model checks, golden-task sandbox, Popotron judge, CI wiring) grew large enough on its own to warrant separate OKRs rather than riding under the Pi-migration objective.
 
+### Appendix
+
+**The Crew concept — squad dispatch for conversation dilution**
+
+Applies to Problem 3 (conversation dilution). A "Stage Dispatch" is the atomic unit Old Major hands off for any pipeline stage — Design, Goal Formalization, Plan, or Execute & Track — whether it needs one specialist or several. Old Major sends in only a task statement and GitHub pointers, never conversation history; it gets back a URL and one status line. What happens in between is the Crew.
+
+*Substrate:* `pi-fabric`'s persistent actors (`agents.create({name, instructions, ...})`), not a fixed package feature — chosen specifically because it's the only researched primitive confirmed to give both (a) per-actor custom persona injection via `instructions`, and (b) actor-to-actor signaling via `agents.tell`, in the same package. `pi-dynamic-workflows` and `pi-messenger` were both evaluated and set aside: composing them would require an unconfirmed cross-package extension-loading behavior neither package documents.
+
+*Content vs. signal split:* the squad's shared state is a GitHub Discussion (one per dispatch), not a Pi-native mechanism — durable, human-visible, requires no special extension (`gh api graphql`, callable from any agent's shell access). `agents.tell` carries only a wake-up ping between actors, never content — by the time it fires, the content is already posted. This keeps the pattern consistent with **Continuity via GitHub state**: even a squad's internal working conversation is git-adjacent, not local Pi runtime state.
+
+*The lead — four responsibilities, not one vague "coordinate" mandate:*
+
+1. **Recruit** (once, at kickoff) — reads `agent-index.json`, decides who's needed and why, opens the Discussion and posts the kickoff: roster, each member's expertise, and who to ask about what. This is what lets a specialist mid-task decide it needs a teammate's opinion, not just react to whatever lands in front of it.
+2. **Watch** (continuous, low-intervention) — stall detection (the `fabric-supervisor` shape: nudge, don't take over) plus human-comment triage on the same thread, filtered by author. Answerable-inline comments get answered by the lead directly; anything needing domain judgment gets `tell`'d to the relevant specialist to answer on-thread. Same split as Old Major's own consultation routing (answerable from context vs. needs the specialist), one level down.
+3. **Review** (gate, before closing) — checks the assembled deliverable against the stage's own discipline (e.g. `hall-saga` Phase 4 verification criteria). Incomplete → reiterate: re-task the relevant specialist(s) for another pass. Bounded the same way `hall-review`'s REFINE cycle is bounded — one reiteration, then escalate to Old Major/the human rather than loop indefinitely.
+4. **Close** (once, at the end) — posts final synthesis to the Discussion, closes it, writes the durable artifact separately (saga wiki, issue, PR — wherever the stage's output actually belongs), returns `{discussionUrl, artifactUrl, status}`.
+
+*Genuinely open, not yet resolved:*
+- Composition logic (step 1's actual decision-making) is Hall's own skill, not a package feature — no package researched gives this for free.
+- Whether `agents.create()`'s `tools` option can be handed shell/`gh` access cleanly is unverified — needs a direct check, not assumed from docs.
+
 ---
 
 ## Bug Fixes
