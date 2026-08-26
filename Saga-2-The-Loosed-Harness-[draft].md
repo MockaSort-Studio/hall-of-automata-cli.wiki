@@ -54,6 +54,20 @@ Each pipeline feature mapped to the skill(s) that implement it today. Starting p
 
 **Session/local-state lifecycle mechanic (not a feature):** `hall-open`/`hall-close` — persona injection, agent index build, invoker verification gate, cron resume for in-flight work, live board/issue/wiki peek. `hall-prune` bookends it — cleans the local state `hall-open` provisions. Wraps every session; not a pipeline stage.
 
+### Migration Strategy
+
+Feature-by-feature, not a rewrite. Four stages, in order:
+
+1. **Prototype spike — standalone, unwired, throwaway if it doesn't hold up.** Minimal Fabric code: one persona registered as an actor, one mesh topic, one Discussion mirror, a fake task. Not connected to real Hall dispatch. Purpose is narrow: confirm the two load-bearing assumptions still marked "confirmed from docs, not from a live actor" in the Crew appendix actually hold — the `tools: ["bash"]` grant, and mailbox delivery timing. If either doesn't behave as documented, this is where that surfaces, before anything real depends on it.
+
+2. **First real migrated feature is the simplest one, not Crew.** A single-specialist Stage Dispatch — no squad, no mesh, no lead — porting one existing consultation-style specialist call. Validates the basic loop (fresh-context actor, Hall persona injected via `instructions`, synthesis written to GitHub, pointer back) without also debugging the squad mechanism at the same time.
+
+3. **Second migrated feature is the first one that actually needs Crew** — `hall-saga` Phase 3, the research/fact-checking work this saga's own design conversation started from. By this point the dispatch loop is already proven; only the squad/mesh/lead layer is new.
+
+**Repo shape for coexistence:** a `dev` branch, new top-level directory for the Fabric-side code (`pi/`, alongside the existing `skills/`, `methodology/`, `templates/`). The current Claude Code plugin stays untouched and shippable from `main` throughout — nothing about the live plugin's behavior changes until a migrated feature is actually ready to cut over. `dev` is where Pi-side code accumulates and gets tested in isolation, feature by feature.
+
+**Release gate:** a migrated feature isn't clean-to-release until it passes the same verification harness **[[Saga-3-The-Gauntlet-of-Wits-[complete]]]** already built for the Claude-plugin version of that feature — same golden task, same judge, compared outcome. Existing asset, not new work; the difference between "looks right" and "proven equivalent" before anything merges to `main`.
+
 ### Verification and testing — moved
 
 Split out 2026-08-01 into its own cycle: **[[Saga-3-The-Gauntlet-of-Wits-[open]]]**. That saga's scope (state-model checks, golden-task sandbox, Popotron judge, CI wiring) grew large enough on its own to warrant separate OKRs rather than riding under the Pi-migration objective.
