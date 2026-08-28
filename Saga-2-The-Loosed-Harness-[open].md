@@ -143,7 +143,7 @@ Items #360 and #361 ran against live `pi-fabric` actors — first two Crew assum
 
 ---
 
-## Appendix — Specialist 2.0 (updated 2026-08-27, `dev` branch only)
+## Appendix — Automaton 2.0
 
 A redefinition of what a Hall specialist *is*, developed while working KR 7.2. Not a Claude-plugin change — this exists only on `dev`, exercised for the first time by KR 7.2's own dispatch (#365/#366). Written down here because it changes the shape of every specialist dispatch from KR 7.3 onward, not just this one.
 
@@ -215,5 +215,67 @@ async function deriveSpecialist(name: string): Promise<ConcreteSpecialist> {
 
 Named and defined in the schema so its absence is a decision, not an oversight — not built, not attached to any specialist's `modes`, not dispatched by any current KR. The saga's own Migration Strategy already keeps real code-implementation dispatch (opening PRs) on the existing Claude Code plugin path, untouched by this migration; `Doing` staying pinned keeps that boundary honest rather than letting it drift open silently. Unpinning it is a decision for a future saga, not this one.
 
-Conceptual, agreed, not yet implemented as code — KR 7.2's Items (#365, #366) are where `deriveSpecialist`/`resolveSpecialist` get built and proven for real, against Snowball, in `Advising` mode. This section is the blueprint those Items build to, not a retroactive description of something already running.
+### Role-Based Refinement
+
+The initial Specialist 2.0 design used a fixed three-mode enum (advising/researching/doing), bundling directive + tools + overlay into one monolithic "mode" — causing redundancy (directive text restated what tools already enforced) and rigidity (no way to tune model/effort per task type).
+
+**Refined model**: Two orthogonal axes, not one.
+
+#
+
+### Identity vs Capacity
+
+**Identity** — fixed per specialist, extracted from persona definition:
+- **Soul**: the character narrative, `roster/<name>.md`
+- **Domain**: expertise areas, `agents.json` `catalog.domains`
+
+**Capacity** — chosen per dispatch based on what the task needs:
+- **Role**: `advisor | architect | researcher | developer | lead`
+- Each role carries its own **discipline** (behavioral directive), optional **methodology** (fuller process), **tools**, and default **model**/**thinking** (effort level)
+- Model/effort can be **dynamically overridden** per dispatch by the orchestrating lead based on task complexity — Fabric natively supports this via `agents.create` precedence (call override → session → project default)
+
+### The Five Roles
+
+| Role | Discipline | Methodology | Tools | Status |
+|------|------------|-------------|-------|--------|
+| `advisor` | Options, tradeoffs, one recommendation. Stop. | — (discipline sufficient) | `local.read`, `github.comment` | ✅ **Proven** — Snowball #366 dispatch |
+| `researcher` | Grounded in what you read/fetched. No padding. | — | `local.read`, `web.fetch`, `github.comment` | Defined, not yet dispatched |
+| `architect` | Propose approach + tradeoffs + diagram | `hall-saga` Phase 3 design methodology (to be ported) | `local.read`, `web.fetch`, `github.comment` | Named, methodology not yet written |
+| `developer` | — | — | — | **Pinned, absent** — same as before |
+| `lead` | — | The 4 responsibilities (Recruit/Watch/Review/Close) | `mesh.*`, `agents.tell/ask`, `github.comment` | Named for KR 7.3, documented, not yet wired |
+
+**Tools**: kept loose for now — taxonomy-level only (`local.*`, `github.*`, `web.*`, `mesh.*`). Per-domain or per-repo scoping is future work.
+
+**Eligibility**: checked against `catalog.roles` (same as before) — e.g., `developer` role requires `implement` catalog role when it's unblocked.
+
+### Implementation Impact
+
+- `lib/modes.mjs` → `lib/roles.mjs` (conceptual rename)
+- `resolveSpecialist(name, mode, task)` → `installRole(specialist, role, task, override?)`
+- `model`/`thinking` become first-class outputs alongside `instructions`/`tools`, fed directly into `agents.create`
+- Redundancy eliminated: directive stays behavioral only, never restates what tools already enforce structurally
+- Open registry: adding a new role (e.g., `triage`, `fact-check`) means adding one definition, not redesigning the type
+
+## Hall State Model
+
+[]
+
+**Principles:**
+- Content lives on GitHub, never in mesh
+- Write-then-tell: post to GitHub first, get URL, then notify
+- Discussion = human visibility
+- One Discussion per dispatch
+- Mesh = trigger signaling only
+
+### Crew Communication Model
+
+[]
+
+### Agent Responsibilities
+
+[]
+
+### Data Flow (URLs Only)
+
+[]
 
