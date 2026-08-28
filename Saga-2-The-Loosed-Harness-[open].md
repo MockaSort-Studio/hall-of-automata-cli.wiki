@@ -239,6 +239,134 @@ flowchart TB
 
 Conceptual, agreed, not yet implemented as code — KR 7.2's Items (#365, #366) are where `deriveSpecialist`/`resolveSpecialist` get built and proven for real, against Snowball, in `Advising` mode. This section is the blueprint those Items build to, not a retroactive description of something already running.
 
+
+
+## Crew State Model (GitHub-Only)
+
+### Hall State Model
+
+[```mermaid
+flowchart TB
+    subgraph GitHub[GitHub State Model]
+        D[Discussions
+- a2a + a2h communication
+- Durable, human-readable]
+        W[Wiki
+- Saga documentation
+- Reference only]
+        P[Project Board / Issues
+- Plan, assignments
+- Status tracking]
+    end
+
+    subgraph Pi[Pi Fabric]
+        M[Mesh
+- Signaling ONLY
+- Not browsable
+- 256 KiB cap]
+        A[Agents
+- actors via agents.create]
+    end
+
+    GitHub -- "URL references only" --> M
+    M -- "triggers" --> A
+    A -- "read/write" --> GitHub
+```]
+
+**Principles:**
+- Content lives on GitHub, never in mesh
+- Write-then-tell: post to GitHub first, get URL, then notify
+- Discussion = human visibility
+- One Discussion per dispatch
+- Mesh = trigger signaling only
+
+### Crew Communication Model
+
+[```mermaid
+sequenceDiagram
+    participant CLI
+    participant Lead
+    participant Architect
+    participant GitHub
+    participant Mesh
+
+    CLI->>Lead: Start crew, assignment
+    Lead->>GitHub: Create Discussion
+    Lead->>GitHub: Post kickoff (1st comment)
+    GitHub-->>Lead: discussionUrl
+    Lead->>Mesh: publish(topic, {type: "kickoff", url: discussionUrl})
+    
+    Architect->>Mesh: read(topic) -> gets discussionUrl
+    Architect->>GitHub: Read kickoff comment
+    Architect->>GitHub: Post design (new comment)
+    GitHub-->>Architect: commentUrl
+    Architect->>Mesh: publish(topic, {type: "update", url: commentUrl})
+    
+    Lead->>Mesh: read(topic) -> gets commentUrl
+    Lead->>GitHub: Read design comment
+    Lead->>Architect: agents.ask("Confirm?")
+    Architect->>Lead: agents.tell("Confirmed")
+    Lead->>CLI: OK
+```]
+
+### Agent Responsibilities
+
+[```mermaid
+classDiagram
+    class Lead {
+        +Recruit: spawn specialists
+        +Route: create Discussion, post kickoff
+        +Watch: mesh.read for updates
+        +Review: agents.ask for confirmation
+        +Report: return OK to CLI
+    }
+
+    class Architect {
+        +Read: mesh.read for kickoff URL
+        +Design: analyze, post to Discussion
+        +Notify: mesh.publish with comment URL
+        +Respond: agents.ask/agents.tell
+    }
+
+    class CrewDiscipline {
+        <<Module>>
+        +GitHub is ONLY state model
+        +Discussion = scratchpad
+        +Mesh = signaling only (URLs)
+        +Write-then-tell ordering
+        +One topic per crew
+    }
+
+    Lead --|> CrewDiscipline : follows
+    Architect --|> CrewDiscipline : follows
+```]
+
+### Data Flow (URLs Only)
+
+[```mermaid
+flowchart LR
+    subgraph Mesh[Mesh Topic: crew-git-extension]
+        K[Kickoff
+{url: discussionUrl}]
+        U[Update
+{url: commentUrl}]
+        S[Status
+{url: commentUrl, status: done}]
+    end
+
+    subgraph GitHub[GitHub]
+        D[Discussion Thread]
+        C1[Kickoff Comment]
+        C2[Design Comment]
+    end
+
+    K -->|link| C1
+    U -->|link| C2
+    S -->|link| C2
+    
+    Mesh -.->|"trigger: look here"| GitHub
+```]
+
 ## Role-Based Refinement (2025-01-27)
 
 The initial Specialist 2.0 design used a fixed three-mode enum (advising/researching/doing), bundling directive + tools + overlay into one monolithic "mode" — causing redundancy (directive text restated what tools already enforced) and rigidity (no way to tune model/effort per task type).
