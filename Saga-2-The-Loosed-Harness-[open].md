@@ -238,3 +238,43 @@ flowchart TB
 ### Status
 
 Conceptual, agreed, not yet implemented as code — KR 7.2's Items (#365, #366) are where `deriveSpecialist`/`resolveSpecialist` get built and proven for real, against Snowball, in `Advising` mode. This section is the blueprint those Items build to, not a retroactive description of something already running.
+
+## Role-Based Refinement (2025-01-27)
+
+The initial Specialist 2.0 design used a fixed three-mode enum (advising/researching/doing), bundling directive + tools + overlay into one monolithic "mode" — causing redundancy (directive text restated what tools already enforced) and rigidity (no way to tune model/effort per task type).
+
+**Refined model**: Two orthogonal axes, not one.
+
+### Identity vs Capacity
+
+**Identity** — fixed per specialist, extracted from persona definition:
+- **Soul**: the character narrative, `roster/<name>.md`
+- **Domain**: expertise areas, `agents.json` `catalog.domains`
+
+**Capacity** — chosen per dispatch based on what the task needs:
+- **Role**: `advisor | architect | researcher | developer | lead`
+- Each role carries its own **discipline** (behavioral directive), optional **methodology** (fuller process), **tools**, and default **model**/**thinking** (effort level)
+- Model/effort can be **dynamically overridden** per dispatch by the orchestrating lead based on task complexity — Fabric natively supports this via `agents.create` precedence (call override → session → project default)
+
+### The Five Roles
+
+| Role | Discipline | Methodology | Tools | Status |
+|------|------------|-------------|-------|--------|
+| `advisor` | Options, tradeoffs, one recommendation. Stop. | — (discipline sufficient) | `local.read`, `github.comment` | ✅ **Proven** — Snowball #366 dispatch |
+| `researcher` | Grounded in what you read/fetched. No padding. | — | `local.read`, `web.fetch`, `github.comment` | Defined, not yet dispatched |
+| `architect` | Propose approach + tradeoffs + diagram | `hall-saga` Phase 3 design methodology (to be ported) | `local.read`, `web.fetch`, `github.comment` | Named, methodology not yet written |
+| `developer` | — | — | — | **Pinned, absent** — same as before |
+| `lead` | — | The 4 responsibilities (Recruit/Watch/Review/Close) | `mesh.*`, `agents.tell/ask`, `github.comment` | Named for KR 7.3, documented, not yet wired |
+
+**Tools**: kept loose for now — taxonomy-level only (`local.*`, `github.*`, `web.*`, `mesh.*`). Per-domain or per-repo scoping is future work.
+
+**Eligibility**: checked against `catalog.roles` (same as before) — e.g., `developer` role requires `implement` catalog role when it's unblocked.
+
+### Implementation Impact
+
+- `lib/modes.mjs` → `lib/roles.mjs` (conceptual rename)
+- `resolveSpecialist(name, mode, task)` → `installRole(specialist, role, task, override?)`
+- `model`/`thinking` become first-class outputs alongside `instructions`/`tools`, fed directly into `agents.create`
+- Redundancy eliminated: directive stays behavioral only, never restates what tools already enforce structurally
+- Open registry: adding a new role (e.g., `triage`, `fact-check`) means adding one definition, not redesigning the type
+
