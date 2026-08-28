@@ -373,6 +373,8 @@ The initial Specialist 2.0 design used a fixed three-mode enum (advising/researc
 
 #
 
+
+
 ## Crew State Model (GitHub-Only)
 
 ### Hall State Model
@@ -418,13 +420,15 @@ sequenceDiagram
     GitHub-->>Lead: discussionUrl
     Lead->>Mesh: publish(topic, {type: "kickoff", url: discussionUrl})
     
-    Architect->>Mesh: read(topic) -> gets discussionUrl
+    Architect->>Mesh: read(topic)
+    Mesh-->>Architect: discussionUrl
     Architect->>GitHub: Read kickoff comment
     Architect->>GitHub: Post design (new comment)
     GitHub-->>Architect: commentUrl
     Architect->>Mesh: publish(topic, {type: "update", url: commentUrl})
     
-    Lead->>Mesh: read(topic) -> gets commentUrl
+    Lead->>Mesh: read(topic)
+    Mesh-->>Lead: commentUrl
     Lead->>GitHub: Read design comment
     Lead->>Architect: agents.ask("Confirm?")
     Architect->>Lead: agents.tell("Confirmed")
@@ -470,21 +474,23 @@ flowchart LR
     subgraph Mesh[Mesh Topic: crew-git-extension]
         K[Kickoff\n{url: discussionUrl}]
         U[Update\n{url: commentUrl}]
-        S[Status\n{url: commentUrl, status: done}]
+        S[Status\n{status: done}]
     end
 
     subgraph GitHub[GitHub]
-        D[Discussion Thread]
+        DT[Discussion Thread]
         C1[Kickoff Comment]
         C2[Design Comment]
+        C3[Confirmation Comment]
     end
 
     K -->|link| C1
     U -->|link| C2
-    S -->|link| C2
+    S -->|link| C3
     
     Mesh -.->|"trigger: look here"| GitHub
 ```
+
 
 ## Identity vs Capacity
 
