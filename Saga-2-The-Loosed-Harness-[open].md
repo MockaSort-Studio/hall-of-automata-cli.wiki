@@ -117,6 +117,7 @@ Applies to Problem 3 (conversation dilution). A "Stage Dispatch" is the atomic u
 
 _No bug fixes logged yet._
 
+
 ---
 
 ## Findings from KR 7.1 spikes (updated 2026-08-26)
@@ -141,7 +142,9 @@ Items #360 and #361 ran against live `pi-fabric` actors — first two Crew assum
 
 **Not currently in scope, resolved for the record**: KR 7.3's specialists (`hall-saga` Phase 3, research/fact-checking) need `read`/`grep`/`find`/`ls` plus the scoped GitHub-write component — no `edit`/`write`/`bash`, since they investigate and report, not implement. If a future Crew squad ever needs to write code, `edit`/`write` don't require `bash` at all (separate tool categories); for running specific commands (tests, builds) without an open shell, `fabric-schema`'s `trusted_command` evidence type (a static, host-configured, named allowlist — "names resolve to static host configuration," never free-form shell) is the existing Fabric mechanism, same least-privilege principle as the GitHub component. The real code-implementation dispatch (specialists opening PRs) stays entirely on the existing Claude Code plugin path, untouched by this migration.
 
+
 ---
+
 
 ## Appendix — Automaton 2.0
 
@@ -215,6 +218,31 @@ async function deriveSpecialist(name: string): Promise<ConcreteSpecialist> {
 
 Named and defined in the schema so its absence is a decision, not an oversight — not built, not attached to any specialist's `modes`, not dispatched by any current KR. The saga's own Migration Strategy already keeps real code-implementation dispatch (opening PRs) on the existing Claude Code plugin path, untouched by this migration; `Doing` staying pinned keeps that boundary honest rather than letting it drift open silently. Unpinning it is a decision for a future saga, not this one.
 
+### Diagram
+
+```mermaid
+flowchart TB
+    Base["BaseAutomatonBody\nautomaton_base.md embedded\nshared — identical for every automaton"]
+    Soul["+ Soul\nroster/snowball.md — persona pointer"]
+    Caps["+ Capabilities\nroles (eligibility) · modes (Advising/Researching real, Doing pinned) · tools per mode"]
+    Concrete["ConcreteSpecialist: Snowball\nself-describing, dispatchable object"]
+    Resolve["resolveSpecialist(specialist, mode, task)"]
+    Actor["agents.create({ instructions, tools })"]
+
+    Base --> Concrete
+    Soul --> Concrete
+    Caps --> Concrete
+    Concrete --> Resolve
+    Resolve --> Actor
+```
+
+### Status
+
+Conceptual, agreed, not yet implemented as code — KR 7.2's Items (#365, #366) are where `deriveSpecialist`/`resolveSpecialist` get built and proven for real, against Snowball, in `Advising` mode. This section is the blueprint those Items build to, not a retroactive description of something already running.
+
+
+
+
 ### Role-Based Refinement
 
 The initial Specialist 2.0 design used a fixed three-mode enum (advising/researching/doing), bundling directive + tools + overlay into one monolithic "mode" — causing redundancy (directive text restated what tools already enforced) and rigidity (no way to tune model/effort per task type).
@@ -222,6 +250,10 @@ The initial Specialist 2.0 design used a fixed three-mode enum (advising/researc
 **Refined model**: Two orthogonal axes, not one.
 
 #
+
+
+
+## Crew State Model (GitHub-Only)
 
 ### Identity vs Capacity
 
@@ -256,9 +288,27 @@ The initial Specialist 2.0 design used a fixed three-mode enum (advising/researc
 - Redundancy eliminated: directive stays behavioral only, never restates what tools already enforce structurally
 - Open registry: adding a new role (e.g., `triage`, `fact-check`) means adding one definition, not redesigning the type
 
-## Hall State Model
 
-[]
+
+### Hall State Model
+
+```mermaid
+flowchart TB
+    subgraph GitHub[GitHub State Model]
+        D[Discussions\n- a2a + a2h communication\n- Durable, human-readable]
+        W[Wiki\n- Saga documentation\n- Reference only]
+        P[Project Board / Issues\n- Plan, assignments\n- Status tracking]
+    end
+
+    subgraph Pi[Pi Fabric]
+        M[Mesh\n- Signaling ONLY\n- Not browsable\n- 256 KiB cap]
+        A[Agents\n- actors via agents.create]
+    end
+
+    GitHub -- "URL references only" --> M
+    M -- "triggers" --> A
+    A -- "read/write" --> GitHub
+```
 
 **Principles:**
 - Content lives on GitHub, never in mesh
@@ -269,13 +319,88 @@ The initial Specialist 2.0 design used a fixed three-mode enum (advising/researc
 
 ### Crew Communication Model
 
-[]
+```mermaid
+sequenceDiagram
+    participant CLI
+    participant Lead
+    participant Architect
+    participant GitHub
+    participant Mesh
+
+    CLI->>Lead: Start crew, assignment
+    Lead->>GitHub: Create Discussion
+    Lead->>GitHub: Post kickoff (1st comment)
+    GitHub-->>Lead: discussionUrl
+    Lead->>Mesh: publish(topic, {type: "kickoff", url: discussionUrl})
+    
+    Architect->>Mesh: read(topic)
+    Mesh-->>Architect: discussionUrl
+    Architect->>GitHub: Read kickoff comment
+    Architect->>GitHub: Post design (new comment)
+    GitHub-->>Architect: commentUrl
+    Architect->>Mesh: publish(topic, {type: "update", url: commentUrl})
+    
+    Lead->>Mesh: read(topic)
+    Mesh-->>Lead: commentUrl
+    Lead->>GitHub: Read design comment
+    Lead->>Architect: agents.ask("Confirm?")
+    Architect->>Lead: agents.tell("Confirmed")
+    Lead->>CLI: OK
+```
 
 ### Agent Responsibilities
 
-[]
+```mermaid
+classDiagram
+    class Lead {
+        +Recruit: spawn specialists
+        +Route: create Discussion, post kickoff
+        +Watch: mesh.read for updates
+        +Review: agents.ask for confirmation
+        +Report: return OK to CLI
+    }
+
+    class Architect {
+        +Read: mesh.read for kickoff URL
+        +Design: analyze, post to Discussion
+        +Notify: mesh.publish with comment URL
+        +Respond: agents.ask/agents.tell
+    }
+
+    class CrewDiscipline {
+        <<Module>>
+        +GitHub is ONLY state model
+        +Discussion = scratchpad
+        +Mesh = signaling only (URLs)
+        +Write-then-tell ordering
+        +One topic per crew
+    }
+
+    Lead --|> CrewDiscipline : follows
+    Architect --|> CrewDiscipline : follows
+```
 
 ### Data Flow (URLs Only)
 
-[]
+```mermaid
+flowchart LR
+    subgraph Mesh[Mesh Topic: crew-git-extension]
+        K[Kickoff\n{url: discussionUrl}]
+        U[Update\n{url: commentUrl}]
+        S[Status\n{status: done}]
+    end
+
+    subgraph GitHub[GitHub]
+        DT[Discussion Thread]
+        C1[Kickoff Comment]
+        C2[Design Comment]
+        C3[Confirmation Comment]
+    end
+
+    K -->|link| C1
+    U -->|link| C2
+    S -->|link| C3
+    
+    Mesh -.->|"trigger: look here"| GitHub
+```
 
